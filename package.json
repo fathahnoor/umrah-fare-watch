@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "tsx scripts/smoke-mock.ts",
-    "release-gate": "tsx scripts/release-gate.ts"
+    "release-gate": "tsx scripts/release-gate.ts",
+    "build:pages": "node scripts/build-pages.mjs dist-pages",
+    "preview:pages": "node scripts/preview-pages.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",

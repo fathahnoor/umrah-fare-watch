@@ -7,27 +7,29 @@
   <meta name="color-scheme" content="light">
   <title>Umrah Fare Watch - Cari Biaya Umrah Termurah</title>
   <meta name="description" content="Bandingkan tiket pesawat serta hotel Makkah dan Madinah dalam satu total biaya.">
-  <link rel="icon" type="image/png" href="/icon.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Langsung ke konten</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Umrah Fare Watch, kembali ke atas">
-        <span class="brand-mark" aria-hidden="true"><img src="/icon.png" alt="" width="22" height="22"></span>
+        <span class="brand-mark" aria-hidden="true"><img src="./icon.png" alt="" width="22" height="22"></span>
         <span>Umrah Fare Watch</span>
       </a>
       <nav aria-label="Navigasi utama" class="main-nav">
         <a href="#top" aria-current="page">Total Termurah</a>
         <a href="#pantauan">Pantauan</a>
         <a href="#kalender">Kalender</a>
+        <a href="#bandingkan">Bandingkan</a>
         <a href="#tentang">Tentang</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
+    <div id="api-status" class="warnings" role="status" hidden></div>
     <section id="top" class="hero">
       <div class="container">
         <h1>Cari Biaya Umrah Termurah</h1>
@@ -257,6 +259,21 @@
       </div>
     </section>
 
+    <section id="bandingkan" class="section-block" aria-labelledby="bandingkan-title">
+      <div class="container">
+        <h2 id="bandingkan-title">Bandingkan skenario</h2>
+        <p class="results-sub">Simpan beberapa hasil (tanggal, jumlah peserta, komposisi kamar, lama inap) lalu bandingkan per orang. Cocok untuk jamaah mandiri maupun travel yang menyusun paket rombongan. Hanya total lengkap yang diberi peringkat. Data disimpan di perangkat ini saja, tanpa data pribadi.</p>
+        <div id="compare-insights" class="warnings" hidden></div>
+        <div id="compare-table" class="compare-table"></div>
+        <div class="plan-actions">
+          <button type="button" class="btn btn-ghost" id="compareExportCsv">Ekspor CSV</button>
+          <button type="button" class="btn btn-ghost" id="compareExportJson">Ekspor JSON</button>
+          <button type="button" class="btn btn-ghost" id="compareClear">Kosongkan perbandingan</button>
+        </div>
+        <p id="compare-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section id="kalender" class="section-block" aria-labelledby="kalender-title">
       <div class="container">
         <h2 id="kalender-title">Kalender harga</h2>
@@ -315,11 +332,13 @@
         <span class="footer-note">Jumlah kunjungan:</span>
         <div id="histats_counter"></div>
       </div>
-      <noscript><a href="/" target="_blank" rel="noopener noreferrer"><img src="//sstatic1.histats.com/0.gif?5046661&101" alt="Penghitung kunjungan Histats"></a></noscript>
+      <noscript><a href="./" target="_blank" rel="noopener noreferrer"><img src="//sstatic1.histats.com/0.gif?5046661&101" alt="Penghitung kunjungan Histats"></a></noscript>
       <p class="footer-note analytics-note">Penghitung kunjungan disediakan oleh Histats.</p>
     </div>
   </footer>
 
-  <script src="/app.js" defer></script>
+  <script src="./config.js"></script>
+  <script src="./compare.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

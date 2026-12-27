@@ -479,3 +479,40 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Perbandingan skenario: tabel bisa digeser sendiri di layar 360px tanpa
+   membuat seluruh halaman geser horizontal. */
+.compare-table .table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--emerald-100);
+  border-radius: 12px;
+  background: var(--white);
+  max-width: 100%;
+}
+.compare-table table {
+  border-collapse: collapse;
+  min-width: 760px;
+  width: 100%;
+  font-size: 0.9rem;
+}
+.compare-table th,
+.compare-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--sand-100);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table th {
+  background: var(--emerald-900);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+}
+.compare-table small {
+  color: var(--ink-600);
+}
+#api-status {
+  margin: 12px auto;
+  max-width: 1100px;
+}

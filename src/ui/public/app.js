@@ -9,6 +9,48 @@ const HOTEL_REMINDER =
 
 const LAST_RESULTS_KEY = "ufw_last_results_v1";
 
+/* ---------- API base (server sama-origin atau GitHub Pages) ---------- */
+
+const UFW_RUNTIME = (typeof window !== "undefined" && window.UFW_CONFIG) || { apiBase: "", deployTarget: "server" };
+
+/** Normalisasi apiBase: kosong = origin yang sama; selain itu wajib HTTPS
+ * (kecuali localhost untuk pengembangan) dan tanpa kredensial, query, atau hash. */
+function normalizeApiBase(raw) {
+  if (typeof raw !== "string" || raw.trim() === "") return "";
+  try {
+    const url = new URL(raw.trim());
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if (url.protocol !== "https:" && !(local && url.protocol === "http:")) return null;
+    if (url.username || url.password || url.search || url.hash) return null;
+    return url.origin + url.pathname.replace(/\/+$/, "");
+  } catch (_e) {
+    return null;
+  }
+}
+
+const API_BASE = normalizeApiBase(UFW_RUNTIME.apiBase);
+const API_CONFIGURED = API_BASE !== null && !(API_BASE === "" && UFW_RUNTIME.deployTarget === "pages");
+
+function apiUrl(path) {
+  if (!API_CONFIGURED) {
+    // Jangan pernah jatuh ke origin github.io: tidak ada API di sana.
+    throw new Error("API_NOT_CONFIGURED");
+  }
+  return `${API_BASE}${path}`;
+}
+
+function renderApiStatus() {
+  const el = document.getElementById("api-status");
+  if (!el) return;
+  if (API_CONFIGURED) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.innerHTML =
+    "<h3>API pencarian belum terhubung</h3><p>Halaman ini berjalan sebagai situs statis. Pencarian harga live membutuhkan API tepercaya (HTTPS) yang dikonfigurasi pengelola. Tidak ada data demo yang ditampilkan sebagai pengganti harga live. Hasil yang pernah tersimpan di perangkat ini dan tabel perbandingan tetap bisa dibuka.</p>";
+}
+
 const PROGRESS_STEPS = [
   "Mencari kandidat tiket",
   "Memverifikasi jadwal terpilih",
@@ -241,7 +283,7 @@ async function runSearch() {
 
   let response;
   try {
-    const fetchPromise = fetch("/api/search/trip", {
+    const fetchPromise = fetch(apiUrl("/api/search/trip"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
@@ -349,7 +391,7 @@ async function updateProviderHero() {
   const line = document.querySelector(".provider-line");
   if (!line) return;
   try {
-    const res = await fetch("/api/providers/health");
+    const res = await fetch(apiUrl("/api/providers/health"));
     if (!res.ok) return;
     const data = await res.json();
     const active = (data.providers || []).filter((p) => p.enabled);
@@ -607,6 +649,7 @@ function planCard(plan, partial) {
   if (!partial && total != null) {
     actions.push(`<button type="button" class="btn btn-ghost" data-watch-plan="${esc(plan.id)}">Pantau paket ini</button>`);
   }
+  actions.push(`<button type="button" class="btn btn-ghost" data-compare-plan="${esc(plan.id)}">Simpan ke perbandingan</button>`);
   actions.push(`<button type="button" class="btn btn-ghost" data-toggle-detail="${esc(plan.id)}">Lihat rincian biaya</button>`);
 
   return `
@@ -707,7 +750,7 @@ async function runCalendar() {
   $("#calendar-grid").hidden = true;
   $("#calendar-note").hidden = true;
   try {
-    const res = await fetch("/api/search/calendar", {
+    const res = await fetch(apiUrl("/api/search/calendar"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...input, days: undefined }),
@@ -826,7 +869,7 @@ async function loadCoverageCalendar() {
   const status = $("#coverage-status");
   status.textContent = "Memuat cakupan 365 hari...";
   try {
-    const res = await fetch("/api/coverage/calendar?months=12");
+    const res = await fetch(apiUrl("/api/coverage/calendar?months=12"));
     if (!res.ok) {
       status.textContent = "Cakupan tidak dapat dimuat.";
       return;
@@ -913,7 +956,7 @@ async function refreshAuth() {
     return false;
   }
   try {
-    const res = await fetch("/api/auth/me", { headers: sessionHeaders() });
+    const res = await fetch(apiUrl("/api/auth/me"), { headers: sessionHeaders() });
     if (res.status === 401) {
       localStorage.removeItem(SESSION_TOKEN_KEY);
       authBox.hidden = false;
@@ -945,8 +988,8 @@ async function refreshWatchlist() {
   }
   try {
     const [wlRes, alertsRes] = await Promise.all([
-      fetch("/api/watchlist", { headers: sessionHeaders() }),
-      fetch("/api/alerts", { headers: sessionHeaders() }),
+      fetch(apiUrl("/api/watchlist"), { headers: sessionHeaders() }),
+      fetch(apiUrl("/api/alerts"), { headers: sessionHeaders() }),
     ]);
     if (!wlRes.ok || !alertsRes.ok) {
       status.textContent = "Pantauan tidak dapat dimuat.";
@@ -1103,7 +1146,7 @@ async function saveWatchlist(label, rawBudget) {
     payload.thresholdIdrMinor = thresholdIdrMinor;
   }
   try {
-    const res = await fetch("/api/watchlist", {
+    const res = await fetch(apiUrl("/api/watchlist"), {
       method: "POST",
       headers: sessionHeaders(),
       body: JSON.stringify(payload),
@@ -1163,7 +1206,7 @@ async function editWatchlistBudget(id) {
     const thresholdIdrMinor = parseBudget(form.querySelector("#wl-budget-input").value);
     const status = $("#watchlist-status");
     try {
-      const res = await fetch(`/api/watchlist/${encodeURIComponent(id)}/budget`, {
+      const res = await fetch(apiUrl(`/api/watchlist/${encodeURIComponent(id)}/budget`), {
         method: "POST",
         headers: sessionHeaders(),
         body: JSON.stringify({ thresholdIdrMinor }),
@@ -1193,7 +1236,7 @@ async function checkWatchlist(id) {
   if (btn) btn.disabled = true;
   status.textContent = "Memeriksa ulang harga, mohon tunggu...";
   try {
-    const res = await fetch(`/api/watchlist/${encodeURIComponent(id)}/check`, {
+    const res = await fetch(apiUrl(`/api/watchlist/${encodeURIComponent(id)}/check`), {
       method: "POST",
       headers: sessionHeaders(),
     });
@@ -1218,7 +1261,7 @@ async function checkWatchlist(id) {
 async function deleteWatchlist(id) {
   const status = $("#watchlist-status");
   try {
-    const res = await fetch(`/api/watchlist/${encodeURIComponent(id)}`, {
+    const res = await fetch(apiUrl(`/api/watchlist/${encodeURIComponent(id)}`), {
       method: "DELETE",
       headers: sessionHeaders(),
     });
@@ -1273,7 +1316,11 @@ function init() {
     authRequest("/api/auth/login", { email: $("#authEmail").value, password: $("#authPassword").value });
   });
   $("#authLogout").addEventListener("click", async () => {
-    await fetch("/api/auth/logout", { method: "POST", headers: sessionHeaders() });
+    try {
+      await fetch(apiUrl("/api/auth/logout"), { method: "POST", headers: sessionHeaders() });
+    } catch (_err) {
+      /* API tidak terjangkau: tetap hapus sesi lokal */
+    }
     localStorage.removeItem(SESSION_TOKEN_KEY);
     await refreshWatchlist();
   });
@@ -1332,6 +1379,11 @@ function init() {
       runSearch();
       return;
     }
+    const compareBtn = event.target.closest("[data-compare-plan]");
+    if (compareBtn) {
+      addPlanToCompare(compareBtn.getAttribute("data-compare-plan"));
+      return;
+    }
     const watchBtn = event.target.closest("[data-watch-plan]");
     if (watchBtn) {
       watchPlan(watchBtn.getAttribute("data-watch-plan"));
@@ -1380,10 +1432,17 @@ function init() {
   $("#results-disclaimer").textContent = DISCLAIMER;
   $("#hotel-reminder").textContent = HOTEL_REMINDER;
 
+  renderApiStatus();
+  wireCompare();
   restoreLastResults();
-  refreshWatchlist();
-  loadCoverageCalendar();
-  updateProviderHero();
+  if (API_CONFIGURED) {
+    refreshWatchlist();
+    loadCoverageCalendar();
+    updateProviderHero();
+  } else {
+    $("#coverage-status").textContent = "Cakupan membutuhkan API yang terhubung.";
+    $("#watchlist-status").textContent = "Pantauan membutuhkan API yang terhubung.";
+  }
   initHistatsCounter();
 }
 
@@ -1409,7 +1468,7 @@ async function authRequest(path, body) {
   const status = $("#auth-status");
   status.textContent = "";
   try {
-    const res = await fetch(path, {
+    const res = await fetch(apiUrl(path), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -1423,7 +1482,7 @@ async function authRequest(path, body) {
       localStorage.setItem(SESSION_TOKEN_KEY, data.token);
     } else if (path.endsWith("/register")) {
       // Register returns no session; sign in immediately with the same input.
-      const loginRes = await fetch("/api/auth/login", {
+      const loginRes = await fetch(apiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -1440,6 +1499,119 @@ async function authRequest(path, body) {
     status.textContent = "Gagal terhubung ke server, coba lagi.";
     return false;
   }
+}
+
+/* ---------- perbandingan skenario ---------- */
+
+const COMPARE_KEY = "ufw_compare_v1";
+const DATA_KIND_LABELS = {
+  LIVE: "Data live",
+  ESTIMASI: "Estimasi",
+  DEMO: "Demo sintetis",
+  TIDAK_TERSEDIA: "Tidak tersedia",
+};
+
+function loadCompare() {
+  try {
+    const raw = localStorage.getItem(COMPARE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_e) {
+    return [];
+  }
+}
+
+function saveCompare(list) {
+  try {
+    localStorage.setItem(COMPARE_KEY, JSON.stringify(list));
+  } catch (_e) {
+    /* storage penuh: abaikan */
+  }
+}
+
+function addPlanToCompare(planId) {
+  const status = $("#compare-status");
+  if (!lastResults || !window.UFWCompare) return;
+  const all = (lastResults.results || []).concat(lastResults.partialResults || []);
+  const plan = all.find((p) => p.id === planId);
+  const scenario = window.UFWCompare.scenarioFromPlan(lastResults, plan, new Date().toISOString());
+  if (!scenario) {
+    if (status) status.textContent = "Skenario tidak dapat disimpan.";
+    return;
+  }
+  saveCompare(window.UFWCompare.addScenario(loadCompare(), scenario));
+  renderCompare();
+  if (status) status.textContent = "Skenario disimpan ke perbandingan.";
+}
+
+function renderCompare() {
+  const wrap = $("#compare-table");
+  const insightsEl = $("#compare-insights");
+  if (!wrap || !window.UFWCompare) return;
+  const ranked = window.UFWCompare.rankScenarios(loadCompare());
+  if (ranked.length === 0) {
+    wrap.innerHTML = `<p class="results-sub">Belum ada skenario. Tekan "Simpan ke perbandingan" pada hasil pencarian.</p>`;
+    insightsEl.hidden = true;
+    return;
+  }
+  const rows = ranked
+    .map((s) => `
+      <tr>
+        <td>${s.rank != null ? esc(String(s.rank)) : "-"}</td>
+        <td>${esc(DATA_KIND_LABELS[s.dataKind] || s.dataKind)}<br><small>cek ${esc(formatDateTime(s.observedAt))}</small></td>
+        <td>${esc(formatDate(s.departureDate))}<br><small>${esc(s.origin || "")} ke ${esc(s.arrivalAirport || "")}, pulang ${esc(s.returnAirport || "")}</small></td>
+        <td>${esc(String(s.adults))} dewasa, ${esc(String(s.children))} anak<br><small>${esc(String(s.rooms))} kamar, ${esc(String(s.makkahNights ?? "-"))}+${esc(String(s.madinahNights ?? "-"))} malam</small></td>
+        <td>${formatIdr(s.flightIdrMinor)}</td>
+        <td>${formatIdr(s.makkahIdrMinor)}<br>${formatIdr(s.madinahIdrMinor)}</td>
+        <td><strong>${s.complete ? formatIdr(s.totalIdrMinor) : "Belum lengkap"}</strong></td>
+        <td>${s.complete ? formatIdr(s.perPersonIdrMinor) : "-"}${s.deltaPerPersonIdrMinor ? `<br><small>+${formatIdr(s.deltaPerPersonIdrMinor)}</small>` : ""}</td>
+        <td>${(s.caveats || []).map((c) => `<small>${esc(c)}</small>`).join("<br>")}</td>
+      </tr>`)
+    .join("");
+  wrap.innerHTML = `
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>Sumber</th><th>Check-in kota pertama</th><th>Komposisi</th><th>Tiket</th><th>Hotel MK / MD</th><th>Total</th><th>Per orang</th><th>Catatan</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  const insights = window.UFWCompare.dateShiftInsights(loadCompare());
+  if (insights.length > 0) {
+    insightsEl.hidden = false;
+    insightsEl.innerHTML = `<h3>Apakah menggeser tanggal benar-benar hemat?</h3><ul>${insights
+      .map((i) => `<li>Untuk ${esc(String(i.pax))} orang dan ${esc(String(i.rooms))} kamar, tanggal ${esc(formatDate(i.cheapestDate))} lebih hemat ${formatIdr(i.totalSavingIdrMinor)} dibanding ${esc(formatDate(i.priciestDate))} (selisih tiket ${formatIdr(i.flightDeltaIdrMinor)}, selisih hotel ${formatIdr(i.hotelDeltaIdrMinor)}).</li>`)
+      .join("")}</ul>`;
+  } else {
+    insightsEl.hidden = true;
+  }
+}
+
+function downloadText(filename, mime, text) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function wireCompare() {
+  if (!window.UFWCompare || !$("#compare-table")) return;
+  $("#compareExportCsv").addEventListener("click", () => {
+    downloadText("perbandingan-umrah.csv", "text/csv;charset=utf-8", window.UFWCompare.toCsv(loadCompare()));
+  });
+  $("#compareExportJson").addEventListener("click", () => {
+    downloadText("perbandingan-umrah.json", "application/json", window.UFWCompare.toJson(loadCompare()));
+  });
+  $("#compareClear").addEventListener("click", () => {
+    saveCompare([]);
+    renderCompare();
+    $("#compare-status").textContent = "Perbandingan dikosongkan.";
+  });
+  renderCompare();
 }
 
 document.addEventListener("DOMContentLoaded", init);

@@ -1,0 +1,59 @@
+# Deploy frontend statis ke GitHub Pages (https://<owner>.github.io/umrah-fare-watch/).
+# Hanya dist-pages (allowlist aset UI) yang diunggah: tanpa sumber server,
+# log, file env, atau database. API tetap berjalan di server tepercaya.
+#
+# Sebelum dipakai (oleh pemilik repo):
+# 1. Settings > Pages > Source: GitHub Actions.
+# 2. Settings > Secrets and variables > Actions > Variables: UFW_API_BASE
+#    berisi origin HTTPS API, misalnya https://api.contoh.id (bukan rahasia).
+# 3. Di server API set CORS_ALLOWED_ORIGINS=https://<owner>.github.io
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx vitest run
+      - name: Build static Pages bundle
+        env:
+          UFW_API_BASE: ${{ vars.UFW_API_BASE }}
+          UFW_PAGES_BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

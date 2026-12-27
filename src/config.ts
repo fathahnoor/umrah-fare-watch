@@ -35,6 +35,8 @@ export interface AppConfig {
   realProviderVerifyCap: number;
   realProviderCalendarDaysCap: number;
   fxCacheTtlMs: number;
+  /** Exact browser origins allowed to call the API cross-origin (GitHub Pages). */
+  corsAllowedOrigins: string[];
 }
 
 function intFromEnv(env: NodeJS.ProcessEnv, key: string, fallback: number, min: number, max: number): number {
@@ -57,6 +59,34 @@ function parseHostList(raw: string | undefined, fallback: string): string[] {
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter((h) => h !== "");
+}
+
+/** Parse CORS_ALLOWED_ORIGINS: comma separated exact origins. Only https
+ * origins are accepted, plus http://localhost and http://127.0.0.1 for local
+ * development. Wildcards, paths, credentials and invalid entries are dropped. */
+export function parseOriginList(raw: string | undefined): string[] {
+  if (raw == null || raw.trim() === "") {
+    return [];
+  }
+  const out = new Set<string>();
+  for (const part of raw.split(",")) {
+    const value = part.trim();
+    if (value === "" || value.includes("*")) {
+      continue;
+    }
+    try {
+      const url = new URL(value);
+      const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+      const okProtocol = url.protocol === "https:" || (local && url.protocol === "http:");
+      const bare = (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash && !url.username && !url.password;
+      if (okProtocol && bare) {
+        out.add(url.origin);
+      }
+    } catch {
+      // ignore invalid origin
+    }
+  }
+  return [...out];
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -110,5 +140,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     realProviderVerifyCap: intFromEnv(env, "REAL_PROVIDER_VERIFY_CAP", 2, 1, 10),
     realProviderCalendarDaysCap: intFromEnv(env, "REAL_PROVIDER_CALENDAR_DAYS_CAP", 5, 1, 14),
     fxCacheTtlMs: intFromEnv(env, "FX_CACHE_TTL_MS", 3_600_000, 60_000, 86_400_000),
+    corsAllowedOrigins: parseOriginList(env.CORS_ALLOWED_ORIGINS),
   };
 }

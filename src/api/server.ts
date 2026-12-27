@@ -57,6 +57,35 @@ function securityHeaders(_req: Request, res: Response, next: NextFunction): void
   next();
 }
 
+/** CORS for a separately hosted static frontend (GitHub Pages). Only exact
+ * origins from CORS_ALLOWED_ORIGINS get CORS headers. Cookies are never used
+ * (sessions travel in X-Session-Token), so credentials stay disabled. A
+ * preflight from an unknown origin gets 403 and no CORS headers, so the
+ * browser blocks the call; same-origin and non-browser callers are unaffected. */
+export function corsMiddleware(allowedOrigins: string[]) {
+  const allowed = new Set(allowedOrigins);
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin : null;
+    res.append("Vary", "Origin");
+    const isApi = req.path.startsWith("/api/") || req.path === "/api";
+    if (origin && isApi && allowed.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Expose-Headers", "X-Correlation-ID, Retry-After");
+      if (req.method === "OPTIONS") {
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Session-Token, X-Correlation-ID");
+        res.setHeader("Access-Control-Max-Age", "600");
+        res.status(204).end();
+        return;
+      }
+    } else if (origin && isApi && req.method === "OPTIONS") {
+      res.status(403).json({ code: "ORIGIN_NOT_ALLOWED", message: "Origin tidak diizinkan", retryable: false });
+      return;
+    }
+    next();
+  };
+}
+
 /** Accept a caller-supplied correlation id only when it is short and plain
  * ASCII identifier-shaped, so logs and headers stay clean. */
 function sanitizeCorrelationId(raw: string | undefined): string {
@@ -85,6 +114,7 @@ export function createApp(deps: AppDeps): express.Express {
   // rate limits remain per client without trusting arbitrary public headers.
   app.set("trust proxy", "loopback");
   app.use(securityHeaders);
+  app.use(corsMiddleware(deps.config.corsAllowedOrigins));
   app.use(express.json({ limit: "256kb" }));
 
   // Correlation ID + structured request log with redaction (no bodies, no secrets).

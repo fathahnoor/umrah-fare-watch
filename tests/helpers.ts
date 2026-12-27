@@ -95,3 +95,26 @@ export async function withServer(
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 }
+
+/** App with CORS_ALLOWED_ORIGINS set, for Pages cross-origin tests. */
+export async function withCorsServer(fn: (baseUrl: string) => Promise<void>, origins = "https://fathahnoor.github.io"): Promise<void> {
+  const config = loadConfig({ DB_PATH: ":memory:", MOCK_MODE: "true", CORS_ALLOWED_ORIGINS: origins });
+  const db = openDb(":memory:");
+  const app = createApp({
+    registry: createMockRegistry(config.mockHotelFrontierDays),
+    store: new SqliteStore(db),
+    watchlistRepo: new SqliteWatchlistRepo(db),
+    coverageRepo: new SqliteCoverageRepo(db),
+    authRepo: new SqliteAuthRepo(db),
+    config,
+    now: () => TEST_NOW,
+  });
+  const server = app.listen(0);
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  const { port } = server.address() as import("node:net").AddressInfo;
+  try {
+    await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}

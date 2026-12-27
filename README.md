@@ -37,11 +37,28 @@ npm run lint
 npm test
 npm run smoke        # end-to-end tanpa kredensial
 npm run build        # tsc + copy UI ke dist
-npm run release-gate # semua check berurutan: typecheck, lint, test, build, smoke, spec validator
+npm run release-gate # typecheck, lint, test, build, smoke, build Pages, spec validator (PowerShell)
+npm run build:pages  # build statis GitHub Pages ke dist-pages/
 npm start            # jalankan hasil build (dist/api/server.js)
 ```
 
 Mode live diaktifkan dengan menyediakan kredensial di server (lihat `.env.example`; token tidak pernah di-commit). Tanpa kredensial, semua fitur tetap bisa dicoba di mode demo.
+
+## Frontend di GitHub Pages + API tepercaya
+
+Mulai 27 Desember 2026 M (1448 H), frontend bisa dipasang sebagai situs statis di GitHub Pages pada subpath `/umrah-fare-watch/`, sedangkan pencarian harga live tetap lewat API Express di server tepercaya (tempat API key provider disimpan). Browser tidak pernah memegang API key.
+
+- **Build statis terisolasi:** `npm run build:pages` menghasilkan `dist-pages/` berisi aset UI saja (allowlist ekstensi: html, css, js, png, svg, ico). Sumber server, log, file env, dan database tidak ikut. Ada `404.html` (akses langsung dan reload path apa pun di bawah subpath) dan `.nojekyll`.
+- **Base URL API:** diisi dari `UFW_API_BASE` saat build ke `config.js`. Wajib HTTPS, tanpa kredensial, query, atau hash. Tanpa `UFW_API_BASE` situs tetap jadi dan menampilkan "API pencarian belum terhubung", tanpa data demo pengganti.
+- **CSP Pages:** meta CSP membatasi `connect-src` ke origin API.
+- **CORS di API:** set `CORS_ALLOWED_ORIGINS=https://<owner>.github.io` (origin persis, dipisah koma). Default kosong: tidak ada origin lintas yang diizinkan. Preflight dari origin lain dijawab 403. Sesi memakai header `X-Session-Token`, bukan cookie, jadi credentials CORS tetap mati.
+- **Workflow:** `.github/workflows/pages.yml` (izin minimum: `contents: read`; job deploy saja yang mendapat `pages: write` dan `id-token: write`). Pemilik repo mengaktifkan Settings > Pages > Source: GitHub Actions dan mengisi variabel repo `UFW_API_BASE`.
+- **Pratinjau lokal:** `npm run build:pages && npm run preview:pages` lalu buka `http://localhost:4173/umrah-fare-watch/`. Untuk API lokal, jalankan `CORS_ALLOWED_ORIGINS=http://localhost:4173 npm run dev` dan build dengan `UFW_API_BASE` HTTPS (http hanya diterima di browser untuk localhost lewat `config.js` server).
+- **Server lama tetap kompatibel:** Express tetap menyajikan UI yang sama dengan `config.js` default (API same-origin).
+
+## Bandingkan skenario (jamaah dan travel)
+
+Setiap hasil punya tombol "Simpan ke perbandingan". Seksi Bandingkan menampilkan skenario (tanggal, jumlah peserta, komposisi kamar, lama inap) diurutkan per orang. Hanya total lengkap yang diberi peringkat; total parsial ditandai "Belum lengkap". Rombongan di atas 9 orang dan kamar dengan lebih dari 4 orang diberi catatan bahwa harga per kursi atau per kamar bukan jaminan ketersediaan grup. Bila ada skenario dengan komposisi sama tetapi tanggal berbeda, aplikasi menjawab apakah menggeser tanggal benar-benar hemat setelah biaya hotel. Ekspor CSV atau JSON tanpa data pribadi (CSV dilindungi dari injeksi formula). Data perbandingan disimpan di perangkat pengguna saja.
 
 ## Menjalankan di server (bukan github.io)
 
