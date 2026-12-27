@@ -13,7 +13,7 @@
 # Sebelum dipakai (oleh pemilik repo):
 # 1. Settings > Pages > Source: GitHub Actions.
 # 2. Settings > Secrets and variables > Actions > Variables: UFW_API_BASE
-#    berisi alamat HTTPS API (misalnya Worker *.workers.dev). Bukan rahasia.
+#    berisi alamat HTTPS API. Bukan rahasia. Worker belum siap dipakai.
 # 3. Opsional: Secrets: SERPAPI_API_KEY (dan FX_API_KEY) untuk harga acuan.
 name: Pages
 
@@ -71,13 +71,6 @@ jobs:
           UFW_PAGES_BASE_PATH: /${{ github.event.repository.name }}/
           UFW_REFERENCE_JSON: reference-out.json
         run: npm run build:pages
-      - name: Build Cloudflare Worker bundle (untuk ditempel di dashboard)
-        run: npm run build:worker
-      - uses: actions/upload-artifact@v4
-        with:
-          name: worker-bundle
-          path: dist-worker/worker.js
-          retention-days: 30
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

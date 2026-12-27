@@ -11,4 +11,13 @@ describe("Pages workflow", () => {
     expect(yml).toMatch(/\n {2}deploy:\n {4}needs: build\n/);
     expect(yml).not.toMatch(/^ {2}pull_request/m);
   });
+
+  it("does not hand out the Worker bundle while its quota counters are unsafe", () => {
+    expect(yml).not.toMatch(/worker-bundle|build:worker|dist-worker/);
+  });
+
+  it("credits the keyless exchange rate source, as its terms require", () => {
+    const html = readFileSync("src/ui/public/index.html", "utf-8");
+    expect(html).toMatch(/<a href="https:\/\/www\.exchangerate-api\.com"[^>]*>Rates By Exchange Rate API<\/a>/);
+  });
 });

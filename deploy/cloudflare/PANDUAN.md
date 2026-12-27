@@ -1,10 +1,12 @@
 # Memasang API pencarian di Cloudflare Workers (gratis, tanpa kartu kredit)
 
 > **Jangan dipasang dulu (diperiksa 27 Desember 2026).** Workers KV hanya menerima 1 tulisan per detik untuk kunci yang sama ([batas resmi](https://developers.cloudflare.com/kv/platform/limits/)), sedangkan penghitung jatah menulis kunci yang sama beberapa kali dalam satu pencarian. Pada uji tiruan aturan itu, pencarian paket dan kalender gagal dengan error 500. Penghitungnya perlu diperbaiki dulu.
+>
+> Batas harian dan bulanan juga tidak atomik di KV: pada uji dua pencarian serentak dengan batas 1, keduanya lolos dan hanya satu yang terhitung. Tanpa binding `UFW_CACHE`, pembatas per pengunjung tidak aktif sama sekali.
 
 API ini hanya untuk pencarian harga: cek kesehatan, status sumber harga, sisa jatah, pencarian paket, dan kalender tanggal termurah. Akun, pantauan harga, kalender cakupan, dan lanjut pesan tetap di server Express. Tampilan di GitHub Pages menyesuaikan sendiri: tombol yang tidak tersedia disembunyikan.
 
-Yang perlu disiapkan: akun GitHub (sudah ada), kunci SerpAPI dari akun SerpAPI Anda, dan berkas `worker.js`. Berkas itu bisa diunduh dari tab Actions di GitHub (workflow Pages, bagian Artifacts, nama `worker-bundle`), atau dibuat sendiri dengan `npm run build:worker`.
+Yang perlu disiapkan: akun GitHub (sudah ada), kunci SerpAPI dari akun SerpAPI Anda, dan berkas `worker.js`. Berkas itu dibuat dengan `npm run build:worker` (workflow Pages sengaja tidak membagikannya selama Worker belum siap).
 
 ## Lima langkah
 
