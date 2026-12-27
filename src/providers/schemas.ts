@@ -109,7 +109,7 @@ export const hotelObservationSchema = z.object({
   observedAt: isoInstant,
   expiresAt: isoInstant,
   cancellation: z.object({
-    freeCancellation: z.boolean(),
+    freeCancellation: z.boolean().nullable(),
     deadlineLocalDate: localDate.nullable(),
     description: z.string(),
   }),

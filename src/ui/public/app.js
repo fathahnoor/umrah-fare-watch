@@ -2,10 +2,10 @@
 "use strict";
 
 const DISCLAIMER =
-  "Harga yang ditampilkan hanya mencakup tiket pesawat serta hotel Makkah dan Madinah, belum termasuk berbagai kebutuhan lain dalam perjalanan umrah, antara lain: visa, transportasi darat antarkota (bus atau kereta), transportasi dalam kota, makanan (misalnya 3x makan sehari), jasa muthawif atau pembimbing ibadah, tiket ziarah, bagasi atau biaya tambahan yang tidak dinyatakan provider, asuransi, dan pengeluaran pribadi. Harga dan ketersediaan dapat berubah. Hasil membandingkan provider yang aktif saat data diambil, bukan seluruh penawaran di internet. Periksa kembali total, syarat refund, detail reservasi hotel, persyaratan visa, dan kebijakan provider sebelum booking.";
+  "Harga yang ditampilkan hanya mencakup tiket pesawat serta hotel Makkah dan Madinah, belum termasuk berbagai kebutuhan lain dalam perjalanan umrah, antara lain: visa, transportasi darat antarkota (bus atau kereta), transportasi dalam kota, makanan (misalnya 3x makan sehari), jasa muthawif atau pembimbing ibadah, tiket ziarah, bagasi atau biaya tambahan yang tidak disebut sumber harga, asuransi, dan pengeluaran pribadi. Harga dan ketersediaan dapat berubah. Hasil membandingkan sumber harga yang aktif saat harga dicek, bukan seluruh penawaran di internet. Periksa kembali total, syarat refund, detail reservasi hotel, persyaratan visa, dan aturan penjual sebelum memesan.";
 
 const HOTEL_REMINDER =
-  "Setelah memesan, konfirmasikan nomor reservasi langsung ke hotel. Untuk kebutuhan visa, pastikan persyaratan dan proses approval melalui sumber resmi atau provider visa Anda.";
+  "Setelah memesan, konfirmasikan nomor reservasi langsung ke hotel. Untuk kebutuhan visa, pastikan persyaratan dan proses approval melalui sumber resmi atau penyedia visa Anda.";
 
 const LAST_RESULTS_KEY = "ufw_last_results_v1";
 
@@ -48,7 +48,140 @@ function renderApiStatus() {
   }
   el.hidden = false;
   el.innerHTML =
-    "<h3>API pencarian belum terhubung</h3><p>Halaman ini berjalan sebagai situs statis. Pencarian harga live membutuhkan API tepercaya (HTTPS) yang dikonfigurasi pengelola. Tidak ada data demo yang ditampilkan sebagai pengganti harga live. Hasil yang pernah tersimpan di perangkat ini dan tabel perbandingan tetap bisa dibuka.</p>";
+    "<h3>Pencarian harga live belum aktif di situs ini</h3><p>Pengelola belum menghubungkan layanan pencarian harga. Selama itu, tombol cari dimatikan dan tidak ada data contoh yang dipakai sebagai pengganti. Harga acuan bertanggal (bila ada), hasil yang pernah tersimpan di perangkat ini, dan tabel perbandingan tetap bisa dibuka.</p>";
+  disableSearch("Pencarian belum aktif: layanan harga live belum dihubungkan pengelola.");
+  const line = document.querySelector(".provider-line");
+  if (line) line.textContent = "Harga live belum tersedia di situs ini. Lihat harga acuan di bawah bila ada.";
+}
+
+/** Turn off every control that needs the search API, with one short reason. */
+function disableSearch(reason) {
+  ["#submitBtn", "#calendarBtn", "#calendarBtn2", "#btn-group-sim"].forEach((sel) => {
+    const btn = document.querySelector(sel);
+    if (btn) {
+      btn.disabled = true;
+      btn.title = reason;
+    }
+  });
+  const note = document.getElementById("search-disabled-note");
+  if (note) {
+    note.hidden = false;
+    note.textContent = reason;
+  }
+  const cal = document.getElementById("calendar-status");
+  if (cal) cal.textContent = reason;
+  const cov = document.getElementById("coverage-status");
+  if (cov) cov.textContent = "Kalender cakupan perlu layanan pencarian yang belum aktif.";
+}
+
+/* ---------- capabilities, quota and reference prices ---------- */
+
+let API_CAPABILITIES = null;
+
+/** The Cloudflare Worker only offers search; hide what it cannot do. */
+async function loadCapabilities() {
+  if (!API_CONFIGURED) return;
+  try {
+    const res = await fetch(apiUrl("/api/health"));
+    const data = await res.json();
+    if (data && data.capabilities) {
+      API_CAPABILITIES = data.capabilities;
+      if (data.capabilities.watchlist === false) {
+        const sec = document.getElementById("pantauan");
+        if (sec) {
+          sec.querySelectorAll("#auth-box, #auth-info, #watchlist-list, #alerts-list").forEach((n) => (n.hidden = true));
+          const st = document.getElementById("watchlist-status");
+          if (st) st.textContent = "Akun dan pantauan harga hanya ada di server lengkap. Di situs ini Anda tetap bisa mencari dan membandingkan harga.";
+        }
+      }
+      if (data.capabilities.coverageCalendar === false) {
+        const cov = document.getElementById("coverage-status");
+        if (cov) cov.textContent = "Kalender cakupan 365 hari hanya ada di server lengkap.";
+        const grid = document.getElementById("coverage-calendar");
+        if (grid) grid.innerHTML = "";
+      }
+    }
+    if (data && data.mode === "NOT_CONFIGURED") {
+      disableSearch("Layanan harga sudah terhubung, tetapi kunci sumber harga belum diisi pengelola.");
+    }
+  } catch (_e) {
+    const line = document.querySelector(".provider-line");
+    if (line) line.textContent = "Layanan pencarian harga tidak menjawab saat ini.";
+  }
+}
+
+function featureAvailable(name) {
+  return !API_CAPABILITIES || API_CAPABILITIES[name] !== false;
+}
+
+async function loadQuota() {
+  const el = document.getElementById("quota-line");
+  if (!el || !API_CONFIGURED) return;
+  try {
+    const res = await fetch(apiUrl("/api/quota"));
+    if (!res.ok) return;
+    const q = await res.json();
+    if (!q.live) return;
+    const parts = [];
+    if (q.today && q.today.left != null) parts.push(`Sisa jatah harga live hari ini: ${q.today.left} pencarian sumber dari ${q.today.limit}.`);
+    if (q.visitorDailyLimit) parts.push(`Setiap pengunjung bisa mencari ${q.visitorDailyLimit} kali per hari (kalender dihitung 5).`);
+    if (q.cacheMinutes) parts.push(`Pencarian yang sama dalam ${Math.round(q.cacheMinutes / 60)} jam diambil dari simpanan, umur harganya selalu ditulis.`);
+    el.textContent = parts.join(" ");
+    el.hidden = parts.length === 0;
+  } catch (_e) {
+    /* opsional */
+  }
+}
+
+function priceAge(iso) {
+  if (!iso) return "";
+  const ms = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(ms) || ms < 0) return formatDateTime(iso);
+  const min = Math.round(ms / 60000);
+  if (min < 1) return "baru saja";
+  if (min < 60) return `${min} menit lalu`;
+  const h = Math.round(min / 60);
+  if (h < 48) return `${h} jam lalu`;
+  return formatDateTime(iso);
+}
+
+const PATTERN_LABELS = {
+  ROUNDTRIP_JED: "Pulang-pergi lewat Jeddah",
+  ROUNDTRIP_MED: "Pulang-pergi lewat Madinah",
+  OPENJAW_JED_MED: "Masuk Jeddah, pulang dari Madinah",
+  OPENJAW_MED_JED: "Masuk Madinah, pulang dari Jeddah",
+};
+
+const CITY_LABELS = { MAKKAH: "Makkah", MADINAH: "Madinah" };
+
+async function loadReferencePrices() {
+  const sec = document.getElementById("acuan");
+  if (!sec) return;
+  try {
+    const res = await fetch("./reference-prices.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const ref = await res.json();
+    if (!ref || ref.schema !== "ufw-reference-v1" || !Array.isArray(ref.items)) return;
+    const rows = ref.items
+      .map((i) => {
+        const total = i.totalIdrMinor != null ? formatIdr(i.totalIdrMinor) : "Tidak ada harga";
+        const kind = i.status === "LENGKAP" ? "total lengkap" : i.status === "SEMENTARA" ? "total sementara" : "";
+        return `<div class="ref-card">
+          <h3>${esc(i.label || i.id)}</h3>
+          <p class="ref-total">${esc(total)} <span class="unit">${esc(kind)}</span></p>
+          <p>${esc(i.travellers.adults)} dewasa${i.travellers.children ? ", " + esc(i.travellers.children) + " anak" : ""}, ${esc(i.travellers.rooms)} kamar, berangkat ${esc(formatDate(i.departureDate))}, ${esc(i.nights.makkah)} malam Makkah dan ${esc(i.nights.madinah)} malam Madinah, ${esc(PATTERN_LABELS[i.pattern] || i.pattern)}.</p>
+          ${i.perPersonIdrMinor != null ? `<p>Sekitar ${formatIdr(i.perPersonIdrMinor)} per orang.</p>` : ""}
+          <p class="hint">Harga acuan, dicek pada ${esc(i.checkedAt ? formatDateTime(i.checkedAt) : formatDateTime(ref.generatedAt))}.</p>
+          ${(i.notes || []).length ? `<ul class="price-notes">${i.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+        </div>`;
+      })
+      .join("");
+    sec.querySelector(".ref-list").innerHTML = rows;
+    sec.querySelector(".ref-meta").textContent = `Harga acuan, dicek pada ${formatDateTime(ref.generatedAt)}. Ini bukan harga real-time: harga bisa sudah berubah. Sumber: ${ref.source || "Google Flights dan Google Hotels"}.`;
+    sec.hidden = false;
+  } catch (_e) {
+    /* tidak ada harga acuan */
+  }
 }
 
 const PROGRESS_STEPS = [
@@ -65,22 +198,29 @@ const STATE_LABELS = {
   NOT_SCANNED: "Belum dipindai",
   NOT_YET_PUBLISHED: "Belum diterbitkan",
   NOT_YET_SEARCHABLE: "Belum bisa dicari",
-  PROVIDER_UNAVAILABLE: "Provider sibuk",
+  PROVIDER_UNAVAILABLE: "Sumber harga tidak menjawab",
 };
 
 const PLAN_STATUS_LABELS = {
-  LIVE_COMPLETE: "Lengkap, terverifikasi",
-  INDICATIVE_COMPLETE: "Lengkap, indikatif",
+  LIVE_COMPLETE: "Lengkap, harga dicek",
+  INDICATIVE_COMPLETE: "Lengkap, perkiraan",
   PARTIAL: "Belum lengkap",
   STALE: "Harga lama",
   EXPIRED: "Kedaluwarsa",
 };
 
 const COMPLETENESS_LABELS = {
-  COMPLETE: "COMPLETE",
-  PARTIAL_FEES_UNKNOWN: "Biaya wajib belum diketahui",
-  PARTIAL_FX_MISSING: "Nilai tukar belum tersedia",
-  COMPONENT_MISSING: "Komponen belum lengkap",
+  COMPLETE: "Total lengkap",
+  PARTIAL_FEES_UNKNOWN: "Pajak belum pasti",
+  PARTIAL_FX_MISSING: "Kurs rupiah belum ada",
+  COMPONENT_MISSING: "Ada bagian tanpa harga",
+};
+
+const VERIFICATION_LABELS = {
+  LIVE_VERIFIED: "harga dicek langsung ke sumber",
+  INDICATIVE: "harga perkiraan",
+  STALE: "harga lama",
+  EXPIRED: "harga sudah kedaluwarsa",
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -302,7 +442,7 @@ async function runSearch() {
   } catch (_error) {
     response = null;
   } finally {
-    submitBtn.disabled = false;
+    submitBtn.disabled = !API_CONFIGURED;
   }
 
   items.forEach((li, i) => (li.className = i === items.length - 1 ? "done" : "done"));
@@ -310,7 +450,7 @@ async function runSearch() {
   if (!response || !response.ok) {
     let body = {
       code: "PROVIDER_UNAVAILABLE",
-      message: "Server atau provider tidak dapat dijangkau. Silakan coba lagi nanti.",
+      message: API_CONFIGURED ? "Layanan pencarian harga tidak menjawab saat ini." : "Pencarian belum aktif: layanan harga live belum dihubungkan pengelola.",
     };
     try {
       if (response) body = await response.json();
@@ -336,17 +476,23 @@ function renderApiFailure(body) {
   let title = "Pencarian live belum dapat diproses:";
   const messages = [];
   if (code === "QUOTA_EXCEEDED") {
-    title = "Kuota API provider habis:";
-    messages.push(body.message || "Pencarian live tersedia kembali setelah kuota provider diperbarui.");
-    messages.push("Data demo tidak ditampilkan sebagai pengganti data live.");
+    title = "Jatah pencarian sumber harga habis:";
+    messages.push(body.message || "Pencarian live tersedia kembali setelah jatah sumber harga diperbarui.");
+    messages.push("Data contoh tidak dipakai sebagai pengganti harga nyata.");
+  } else if (code === "VISITOR_LIMIT") {
+    title = "Jatah pencarian Anda hari ini sudah terpakai:";
+    messages.push(body.message || "Coba lagi besok.");
+  } else if (code === "ACCESS_NOT_CONFIGURED") {
+    title = "Pencarian belum aktif:";
+    messages.push(body.message || "Kunci sumber harga belum diisi pengelola.");
   } else if (code === "RATE_LIMITED") {
     title = "Batas permintaan sementara tercapai:";
-    messages.push(body.message || "Silakan coba kembali setelah jeda provider berakhir.");
+    messages.push(body.message || "Sumber harga sedang membatasi permintaan. Coba lagi setelah jeda.");
   } else {
-    messages.push(body.message || "Server atau provider tidak dapat dijangkau. Silakan coba lagi nanti.");
+    messages.push(body.message || "Layanan pencarian harga tidak menjawab saat ini.");
   }
-  if (body.nextEligibleAt) {
-    messages.push(`Dapat dicoba kembali sekitar ${formatDateTime(body.nextEligibleAt)}.`);
+  if (body.nextEligibleAt || body.resetAt) {
+    messages.push(`Bisa dicoba lagi sekitar ${formatDateTime(body.nextEligibleAt || body.resetAt)}.`);
   }
   renderServerErrors(messages.map((message) => ({ field: "server", code, message })), title);
 }
@@ -392,24 +538,30 @@ async function updateProviderHero() {
   if (!line) return;
   try {
     const res = await fetch(apiUrl("/api/providers/health"));
-    if (!res.ok) return;
+    if (!res.ok) {
+      line.textContent = "Layanan pencarian harga tidak menjawab saat ini.";
+      return;
+    }
     const data = await res.json();
     const active = (data.providers || []).filter((p) => p.enabled);
-    if (!active.length) return;
+    if (!active.length) {
+      line.textContent = data.live === false ? "Kunci sumber harga belum diisi pengelola, jadi pencarian belum aktif." : "Belum ada sumber harga yang aktif.";
+      return;
+    }
     const names = active.map((p) => PROVIDER_NAMES[p.id] || p.id);
     const anyReal = active.some((p) => p.mode && p.mode !== "MOCK");
     const quotaExceeded = active.some((p) => p.lastFailureCategory === "QUOTA_EXCEEDED");
     const rateLimited = active.some((p) => p.lastFailureCategory === "RATE_LIMITED");
     const modeLabel = quotaExceeded
-      ? "provider live aktif, tetapi kuota API sedang habis"
+      ? "harga live, tetapi jatah pencarian sedang habis"
       : rateLimited
-        ? "provider live aktif, tetapi batas permintaan sementara tercapai"
+        ? "harga live, tetapi sumber sedang membatasi permintaan"
         : anyReal
-          ? "data live dari provider nyata"
-          : "mode demo, data sintetis";
-    line.innerHTML = `Membandingkan provider aktif saat ini: <strong>${names.map(esc).join("</strong> dan <strong>")}</strong> (${esc(modeLabel)}). Lihat <a href="#tentang">cakupan</a>.`;
+          ? "harga live dari sumbernya"
+          : "data contoh untuk mencoba aplikasi";
+    line.innerHTML = `Sumber harga saat ini: <strong>${names.map(esc).join("</strong> dan <strong>")}</strong> (${esc(modeLabel)}). Lihat <a href="#tentang">cakupan</a>.`;
   } catch (_err) {
-    // Biarkan teks statis default bila server tidak terjangkau.
+    line.textContent = "Layanan pencarian harga tidak menjawab saat ini.";
   }
 }
 
@@ -435,15 +587,16 @@ function renderResults(data, opts = {}) {
   const providers = active.map((p) => PROVIDER_NAMES[p.id] || p.id).join(", ");
   const anyReal = active.some((p) => p.mode && p.mode !== "MOCK");
   const sourceLabel = anyReal
-    ? "Data live dari provider nyata (harga dan ketersediaan terkini)"
-    : "mode demo, data sintetis";
+    ? "harga live dari sumbernya"
+    : "data contoh untuk mencoba aplikasi, bukan harga nyata";
   const makkahBadge = badge(data.coverage.makkahHotel, STATE_LABELS[data.coverage.makkahHotel] || data.coverage.makkahHotel);
   const madinahBadge = badge(data.coverage.madinahHotel, STATE_LABELS[data.coverage.madinahHotel] || data.coverage.madinahHotel);
   header.innerHTML = `
     <h2>Hasil pencarian</h2>
-    <p><strong>Provider aktif:</strong> ${esc(providers)} (${esc(sourceLabel)}). Data diambil: ${esc(formatDateTime(data.observedAt))}.</p>
-    <p><strong>Cakupan:</strong> Tiket ${badge(data.coverage.flight, STATE_LABELS[data.coverage.flight] || data.coverage.flight)} &nbsp; Hotel Makkah ${makkahBadge} &nbsp; Hotel Madinah ${madinahBadge}</p>
-    ${data.coverage.hotelFrontierDate ? `<p>Hotel dapat dicari sampai tanggal ${esc(formatDate(data.coverage.hotelFrontierDate))} (frontier provider).</p>` : ""}
+    <p><strong>Sumber:</strong> ${esc(providers)} (${esc(sourceLabel)}). Pencarian: ${esc(formatDateTime(data.observedAt))}.</p>
+    <p><strong>Ketersediaan:</strong> Tiket ${badge(data.coverage.flight, STATE_LABELS[data.coverage.flight] || data.coverage.flight)} &nbsp; Hotel Makkah ${makkahBadge} &nbsp; Hotel Madinah ${madinahBadge}</p>
+    ${data.coverage.hotelFrontierDate ? `<p>Hotel bisa dicari untuk menginap sampai ${esc(formatDate(data.coverage.hotelFrontierDate))}.</p>` : ""}
+    ${patternInsight(data)}
     <div class="plan-actions">
       <button type="button" class="btn btn-ghost" id="btn-other-date">Cari tanggal lain</button>
       <button type="button" class="btn btn-ghost" id="btn-calendar">Cek tanggal termurah</button>
@@ -474,13 +627,13 @@ function renderResults(data, opts = {}) {
   const quotaFailures = (data.unavailableProviders || []).filter((item) => item.category === "QUOTA_EXCEEDED");
   const warningMessages = [...(data.warnings || [])];
   if (quotaFailures.length > 0) {
-    warningMessages.unshift("Kuota API provider telah habis. Data demo tidak digunakan sebagai pengganti data live.");
+    warningMessages.unshift("Jatah pencarian harga live sedang habis. Data contoh tidak dipakai sebagai pengganti harga nyata.");
   }
   const uniqueWarnings = [...new Set(warningMessages)];
   warningsEl.classList.toggle("quota-warning", quotaFailures.length > 0);
   if (uniqueWarnings.length > 0) {
     warningsEl.hidden = false;
-    warningsEl.innerHTML = `<h3>${quotaFailures.length > 0 ? "Kuota provider habis" : "Catatan"}</h3><ul>${uniqueWarnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`;
+    warningsEl.innerHTML = `<h3>${quotaFailures.length > 0 ? "Jatah pencarian habis" : "Catatan"}</h3><ul>${uniqueWarnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`;
   } else {
     warningsEl.hidden = true;
   }
@@ -542,6 +695,7 @@ function restoreLastResults() {
 function renderSummaryCards(data) {
   const plans = data.results;
   const trip = plans[0];
+  const provisional = (data.partialResults || []).filter((p) => p.provisionalTotalIdrMinor != null)[0];
   const minFlight = minSubtotal(plans, "flight");
   const minMakkah = minSubtotal(plans, "makkah");
   const minMadinah = minSubtotal(plans, "madinah");
@@ -554,12 +708,14 @@ function renderSummaryCards(data) {
       : null;
   wrap.innerHTML = `
     <div class="summary-card featured">
-      <h3>Complete trip termurah</h3>
+      <h3>Total perjalanan termurah</h3>
       <div class="amount">${formatIdr(trip ? trip.tripTotalIdrMinor : null)}</div>
       ${trip
         ? `<div class="note">setara per orang ${formatIdr(trip.perPersonEquivalentIdrMinor)}</div>`
         + `<div class="note">Termurah dari ${count} paket lengkap yang ditemukan${saving != null ? `, sekitar ${formatIdr(saving)} lebih murah dari rata-rata paket lain` : ""}</div>`
-        : `<div class="note">Belum ada kombinasi lengkap</div>`}
+        : provisional
+          ? `<div class="note">Belum ada total lengkap. Total sementara termurah ${formatIdr(provisional.provisionalTotalIdrMinor)}, lihat catatan di kartunya.</div>`
+          : `<div class="note">Belum ada kombinasi lengkap</div>`}
     </div>
     <div class="summary-card">
       <h3>Tiket termurah</h3>
@@ -577,6 +733,28 @@ function renderSummaryCards(data) {
       <div class="note">Semua kamar, semua malam</div>
     </div>
   `;
+}
+
+/** Does flying in or out of another airport really save money once hotels
+ * are counted? Compares the cheapest plan of each route type. */
+function patternInsight(data) {
+  const all = (data.results || []).concat(data.partialResults || []);
+  const best = {};
+  for (const p of all) {
+    const total = p.tripTotalIdrMinor != null ? p.tripTotalIdrMinor : p.provisionalTotalIdrMinor;
+    if (total == null) continue;
+    if (!best[p.pattern] || total < best[p.pattern].total) best[p.pattern] = { total, complete: p.tripTotalIdrMinor != null };
+  }
+  const keys = Object.keys(best);
+  if (keys.length < 2) return "";
+  keys.sort((a, b) => best[a].total - best[b].total);
+  const cheapest = keys[0];
+  const lines = keys.map((k) => {
+    const diff = best[k].total - best[cheapest].total;
+    return `<li>${esc(PATTERN_LABELS[k] || k)}: ${formatIdr(best[k].total)}${best[k].complete ? "" : " (sementara)"}${diff > 0 ? `, lebih mahal ${formatIdr(diff)}` : ", paling hemat"}</li>`;
+  });
+  const needsTrain = keys.some((k) => k === "ROUNDTRIP_JED" || k === "OPENJAW_MED_JED");
+  return `<div class="insight"><p><strong>Beda bandara, setelah hotel dihitung:</strong></p><ul>${lines.join("")}</ul>${needsTrain ? `<p class="hint">Biaya kereta atau bus antarkota belum dihitung. Pulang dari Jeddah setelah di Madinah berarti perlu perjalanan Madinah ke Jeddah.</p>` : ""}</div>`;
 }
 
 function minSubtotal(plans, key) {
@@ -608,30 +786,44 @@ function planCard(plan, partial) {
       <div class="breakdown-row"><span class="label">Tiket untuk semua penumpang</span><span class="value">${formatIdr(plan.subtotals.flight)}</span></div>
       <div class="breakdown-row"><span class="label">Hotel Makkah (${esc(plan.dates.makkahCheckIn ? formatDate(plan.dates.makkahCheckIn) : "-")} sampai ${esc(plan.dates.makkahCheckOut ? formatDate(plan.dates.makkahCheckOut) : "-")})</span><span class="value">${formatIdr(plan.subtotals.makkah)}</span></div>
       <div class="breakdown-row"><span class="label">Hotel Madinah (${esc(plan.dates.madinahCheckIn ? formatDate(plan.dates.madinahCheckIn) : "-")} sampai ${esc(plan.dates.madinahCheckOut ? formatDate(plan.dates.madinahCheckOut) : "-")})</span><span class="value">${formatIdr(plan.subtotals.madinah)}</span></div>
-      <div class="breakdown-row total-row"><span class="label">Total perjalanan</span><span class="value">${formatIdr(total)}</span></div>
-    </div>`;
+      <div class="breakdown-row total-row"><span class="label">${total == null && plan.provisionalTotalIdrMinor != null ? "Total sementara" : "Total perjalanan"}</span><span class="value">${formatIdr(total != null ? total : plan.provisionalTotalIdrMinor)}</span></div>
+    </div>
+    ${(plan.priceNotes || []).length ? `<ul class="price-notes">${plan.priceNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
 
   const flightDetail = `
     <div class="detail-block">
       <h4>Tiket: ${esc(f.airline)}</h4>
       <ul>
-        <li>Rute ${esc(routeLabel(f.airports))} (${esc(plan.pattern.replace(/_/g, " "))}), ${esc(f.stops)} transit, durasi ${esc(formatMinutes(f.durationMinutes))}</li>
-        <li>Verifikasi: ${esc(f.verificationStatus)}, terakhir diverifikasi ${esc(formatDateTime(f.observedAt))}</li>
-        <li>Kedaluwarsa: ${esc(formatDateTime(f.expiresAt))}</li>
+        <li>Rute ${esc(routeLabel(f.airports))} (${esc(PATTERN_LABELS[plan.pattern] || plan.pattern)}), ${f.stops === 0 ? "langsung tanpa transit" : esc(f.stops) + " kali transit"}, perjalanan berangkat ${esc(formatMinutes(f.durationMinutes))}</li>
+        <li>${esc(VERIFICATION_LABELS[f.verificationStatus] || f.verificationStatus)}, dicek ${esc(priceAge(f.observedAt))}</li>
+        <li>Harga ini sebaiknya dicek ulang setelah ${esc(formatDateTime(f.expiresAt))}</li>
       </ul>
     </div>`;
 
   const hotelBlock = (h, label) => {
     if (!h) return "";
+    const mosque = h.city === "MADINAH" ? "Masjid Nabawi" : "Masjidil Haram";
+    const distance = typeof h.straightLineDistanceKm === "number"
+      ? `Sekitar ${esc((Math.round(h.straightLineDistanceKm * 10) / 10).toFixed(1))} km ke ${mosque} (garis lurus, jarak jalan kaki bisa lebih jauh)`
+      : `Jarak ke ${mosque} tidak diketahui`;
+    const cancel = h.freeCancellation === true
+      ? (h.cancellationText || (h.cancellationDeadline ? "Bisa batal gratis sebelum " + formatDate(h.cancellationDeadline) : "Bisa batal gratis"))
+      : h.freeCancellation === false
+        ? (h.cancellationText || "Tidak bisa batal gratis")
+        : "Aturan pembatalan belum diketahui, cek di situs pemesanan";
+    const pay = h.dueNowAmountMinor == null && h.dueAtPropertyAmountMinor == null
+      ? "Cara bayar belum diketahui, cek di situs pemesanan"
+      : `Bayar sekarang ${formatIdr(h.dueNowAmountMinor)}, bayar di hotel ${formatIdr(h.dueAtPropertyAmountMinor)}`;
     return `
       <div class="detail-block">
         <h4>${esc(label)}: ${esc(h.propertyName)}</h4>
         <ul>
-          <li>${esc(h.roomName)} (${esc(h.rateName)}), ${esc(h.boardType)}</li>
-          <li>Jarak ${esc((Math.round(h.straightLineDistanceKm * 10) / 10).toFixed(1))} km (${esc(h.distanceSemantic.toLowerCase())})</li>
-          <li>Pembatalan: ${esc(h.freeCancellation ? "gratis sebelum " + formatDate(h.cancellationDeadline) : "tidak refundable")}</li>
-          <li>Bayar sekarang ${formatIdr(h.dueNowAmountMinor)}, bayar di properti ${formatIdr(h.dueAtPropertyAmountMinor)}</li>
-          <li>Provider ${esc(h.providerId)}, terakhir diverifikasi ${esc(formatDateTime(h.observedAt))}</li>
+          <li>${esc(h.roomName)}. ${esc(h.rateName)}</li>
+          <li>${distance}</li>
+          <li>Pembatalan: ${esc(cancel)}</li>
+          <li>${esc(pay)}</li>
+          <li>${h.priceIncludesTaxes === false ? "Sumber tidak menyebut apakah harga sudah termasuk pajak" : "Harga sudah termasuk pajak menurut sumber"}</li>
+          <li>Harga dicek ${esc(formatDateTime(h.observedAt))}</li>
         </ul>
       </div>`;
   };
@@ -641,12 +833,12 @@ function planCard(plan, partial) {
   if (bookingUrl) {
     const isMock = (f.providerId || "").startsWith("mock");
     const confirmMsg = isMock
-      ? "Tautan ini adalah demo sintetis dari provider mock, bukan booking asli. Lanjut?"
-      : "Buka tautan booking di provider untuk memeriksa harga dan ketersediaan terkini? (Produk tidak memproses pembayaran.)";
-    const btnLabel = isMock ? "Buka sumber booking (demo)" : "Buka sumber booking";
+      ? "Tautan ini hanya contoh dari data percobaan, bukan pemesanan sungguhan. Lanjut?"
+      : "Buka halaman sumber untuk mengecek harga dan ketersediaan terbaru? (Aplikasi ini tidak memproses pembayaran.)";
+    const btnLabel = isMock ? "Buka halaman sumber (contoh)" : "Buka halaman sumber";
     actions.push(`<a class="btn btn-ghost" href="${esc(bookingUrl)}" target="_blank" rel="noopener noreferrer" data-booking-confirm="${esc(confirmMsg)}">${btnLabel}</a>`);
   }
-  if (!partial && total != null) {
+  if (!partial && total != null && featureAvailable("watchlist")) {
     actions.push(`<button type="button" class="btn btn-ghost" data-watch-plan="${esc(plan.id)}">Pantau paket ini</button>`);
   }
   actions.push(`<button type="button" class="btn btn-ghost" data-compare-plan="${esc(plan.id)}">Simpan ke perbandingan</button>`);
@@ -656,20 +848,19 @@ function planCard(plan, partial) {
     <article class="plan-card${partial ? " partial" : ""}" data-plan-id="${esc(plan.id)}">
       <div class="plan-total-row">
         <div>
-          <span class="plan-total">${formatIdr(total)}</span>
-          ${total != null ? `<span class="unit">setara per orang ${formatIdr(plan.perPersonEquivalentIdrMinor)}</span>` : ""}
+          <span class="plan-total">${formatIdr(total != null ? total : plan.provisionalTotalIdrMinor)}</span>
+          ${total != null ? `<span class="unit">setara per orang ${formatIdr(plan.perPersonEquivalentIdrMinor)}</span>` : plan.provisionalTotalIdrMinor != null ? `<span class="unit">total sementara, lihat catatan di bawah</span>` : ""}
         </div>
         <div class="badge-row">${badge(plan.tripPlanStatus, statusLabel)}${badge(plan.priceCompleteness, completenessLabel)}</div>
       </div>
-      <p class="plan-meta">${esc(formatDate(dates.makkahCheckIn))} sampai ${esc(formatDate(dates.madinahCheckOut))} &middot; ${esc(plan.adults)} dewasa${plan.childrenAges.length ? ", " + esc(plan.childrenAges.length) + " anak" : ""} &middot; ${esc(plan.rooms)} kamar &middot; urutan kota ${esc(plan.firstCity)} lalu ${esc(plan.secondCity)}</p>
+      <p class="plan-meta">${esc(formatDate(plan.firstCity === "MAKKAH" ? dates.makkahCheckIn : dates.madinahCheckIn))} sampai ${esc(formatDate(plan.firstCity === "MAKKAH" ? dates.madinahCheckOut : dates.makkahCheckOut))} &middot; ${esc(plan.adults)} dewasa${plan.childrenAges.length ? ", " + esc(plan.childrenAges.length) + " anak" : ""} &middot; ${esc(plan.rooms)} kamar &middot; ${esc(CITY_LABELS[plan.firstCity] || plan.firstCity)} dulu, lalu ${esc(CITY_LABELS[plan.secondCity] || plan.secondCity)}${plan.pricesCheckedAt ? ` &middot; harga dicek ${esc(priceAge(plan.pricesCheckedAt))}` : ""}</p>
       ${breakdown}
       <div class="plan-detail-grid" id="detail-${esc(plan.id)}" hidden>
         ${flightDetail}
         ${hotelBlock(mk, "Hotel Makkah")}
         ${hotelBlock(md, "Hotel Madinah")}
       </div>
-      <p class="include-list"><strong>Termasuk:</strong> ${esc(plan.included.join(", "))}<br><strong>Not included:</strong> ${esc(plan.notIncluded.join(", "))}</p>
-      ${plan.reasons.length ? `<p class="include-list"><strong>Alasan status:</strong> ${esc(plan.reasons.join("; "))}</p>` : ""}
+      <p class="include-list"><strong>Termasuk:</strong> ${esc(plan.included.length ? plan.included.join(", ") : "tiket dan hotel sesuai rincian di atas")}<br><strong>Belum termasuk:</strong> ${esc(plan.notIncluded.join(", "))}</p>
       <div class="plan-actions">${actions.join("")}</div>
     </article>`;
 }
@@ -760,6 +951,7 @@ async function runCalendar() {
       try {
         const body = await res.json();
         if (body.errors && body.errors[0] && body.errors[0].message) message = body.errors[0].message;
+        else if (body.message) message = body.message;
       } catch (_e) { /* non-JSON */ }
       status.textContent = message;
       return;
@@ -768,10 +960,34 @@ async function runCalendar() {
     status.textContent = "";
     renderCalendar(data);
   } catch (err) {
-    status.textContent = "Gagal terhubung ke server, coba lagi.";
+    status.textContent = err && err.message === "API_NOT_CONFIGURED"
+      ? "Pencarian belum aktif: layanan harga live belum dihubungkan pengelola."
+      : "Layanan pencarian harga tidak menjawab saat ini.";
   } finally {
-    btn.disabled = false;
+    btn.disabled = !API_CONFIGURED;
   }
+}
+
+function dayValue(d) {
+  if (d.hasComplete && d.cheapestTotalIdrMinor != null) return { total: d.cheapestTotalIdrMinor, complete: true };
+  if (d.cheapestProvisionalIdrMinor != null) return { total: d.cheapestProvisionalIdrMinor, complete: false };
+  return null;
+}
+
+/** Does moving the departure date really save money, hotels included? */
+function dateShiftInsight(data) {
+  const first = data.days[0];
+  const valued = data.days.map((d) => ({ d, v: dayValue(d) })).filter((x) => x.v);
+  if (!first || valued.length < 2) return "";
+  const firstV = dayValue(first);
+  const best = valued.reduce((m, x) => (x.v.total < m.v.total ? x : m));
+  if (!firstV) return `<p>Tanggal ${esc(formatDate(first.departureDate))} belum punya harga untuk semua bagian, jadi penghematan geser tanggal belum bisa dihitung.</p>`;
+  const diff = firstV.total - best.v.total;
+  const mixed = !firstV.complete || !best.v.complete ? " Salah satu angka masih total sementara, lihat catatan pajak hotel." : "";
+  if (best.d.departureDate === first.departureDate || diff <= 0) {
+    return `<p><strong>Geser tanggal:</strong> tanggal pilihan Anda (${esc(formatDate(first.departureDate))}) sudah yang termurah di rentang ini setelah tiket dan hotel dijumlahkan.${mixed}</p>`;
+  }
+  return `<p><strong>Geser tanggal:</strong> berangkat ${esc(formatDate(best.d.departureDate))} lebih hemat ${formatIdr(diff)} dibanding ${esc(formatDate(first.departureDate))}, sudah termasuk hotel.${mixed}</p>`;
 }
 
 function renderCalendar(data) {
@@ -800,9 +1016,10 @@ function renderCalendar(data) {
       `${saving != null ? ` Sekitar ${formatIdr(saving)} lebih murah dari rata-rata ${completeDays.length} tanggal dengan total lengkap.` : ""}`;
     summary.hidden = false;
   } else {
-    summary.innerHTML = `<p>Belum ada tanggal dengan total lengkap di rentang ini. Coba rentang lain atau periksa status cakupan di bawah.</p>`;
+    summary.innerHTML = `<p>Belum ada tanggal dengan total lengkap di rentang ini. Angka bertanda "sementara" berarti semua bagian sudah ada harganya tetapi pajak hotel belum dipastikan sumber.</p>`;
     summary.hidden = false;
   }
+  summary.innerHTML += dateShiftInsight(data);
 
   grid.innerHTML = renderCalendarGrid(data.days);
   grid.hidden = false;
@@ -822,9 +1039,10 @@ function renderCalendarGrid(days) {
     }
     const dayName = DAY_NAMES[dt.getUTCDay()];
     const isCheapest = day.departureDate === cheapestDate;
-    const hasTotal = day.hasComplete && day.cheapestTotalIdrMinor != null;
-    const totalFull = hasTotal ? formatIdr(day.cheapestTotalIdrMinor) : "Belum lengkap";
-    const total = hasTotal ? formatIdrShort(day.cheapestTotalIdrMinor) : "Belum lengkap";
+    const v = dayValue(day);
+    const hasTotal = v != null;
+    const totalFull = hasTotal ? `${formatIdr(v.total)}${v.complete ? "" : " (sementara)"}` : "Belum lengkap";
+    const total = hasTotal ? `${formatIdrShort(v.total)}${v.complete ? "" : "*"}` : "Belum lengkap";
     const note = isCheapest ? "Termurah" : dayName;
     html += `
       <button type="button" class="cal-day${isCheapest ? " cheapest" : ""}${day.hasComplete ? "" : " empty"}" data-date="${esc(day.departureDate)}" aria-label="${esc(formatDate(day.departureDate))}, ${esc(totalFull)}">
@@ -858,7 +1076,7 @@ const COVERAGE_SHORT_LABELS = {
   NO_RESULT: "Tanpa hasil",
   NOT_SCANNED: "Belum",
   NOT_YET_PUBLISHED: "Belum terbit",
-  NOT_YET_SEARCHABLE: "Frontier",
+  NOT_YET_SEARCHABLE: "Belum bisa dicari",
   PROVIDER_UNAVAILABLE: "Sibuk",
 };
 
@@ -1358,7 +1576,7 @@ function init() {
     }
     const bookingLink = event.target.closest("[data-booking-confirm]");
     if (bookingLink) {
-      if (!window.confirm(bookingLink.getAttribute("data-booking-confirm") || "Buka tautan booking di provider?")) {
+      if (!window.confirm(bookingLink.getAttribute("data-booking-confirm") || "Buka halaman sumber?")) {
         event.preventDefault();
       }
       return;
@@ -1434,14 +1652,19 @@ function init() {
 
   renderApiStatus();
   wireCompare();
+  wireGroupSimulation();
   restoreLastResults();
+  loadReferencePrices();
   if (API_CONFIGURED) {
-    refreshWatchlist();
-    loadCoverageCalendar();
-    updateProviderHero();
+    loadCapabilities().then(() => {
+      if (featureAvailable("watchlist")) refreshWatchlist();
+      if (featureAvailable("coverageCalendar")) loadCoverageCalendar();
+      updateProviderHero();
+      loadQuota();
+    });
   } else {
-    $("#coverage-status").textContent = "Cakupan membutuhkan API yang terhubung.";
-    $("#watchlist-status").textContent = "Pantauan membutuhkan API yang terhubung.";
+    $("#coverage-status").textContent = "Kalender cakupan perlu layanan pencarian yang belum aktif.";
+    $("#watchlist-status").textContent = "Pantauan harga perlu layanan pencarian yang belum aktif.";
   }
   initHistatsCounter();
 }
@@ -1496,7 +1719,7 @@ async function authRequest(path, body) {
     status.textContent = path.endsWith("/login") ? "Berhasil masuk." : "Akun dibuat. Anda sudah masuk.";
     return true;
   } catch (_err) {
-    status.textContent = "Gagal terhubung ke server, coba lagi.";
+    status.textContent = API_CONFIGURED ? "Layanan akun tidak menjawab saat ini." : "Akun perlu layanan pencarian yang belum aktif.";
     return false;
   }
 }
@@ -1507,7 +1730,7 @@ const COMPARE_KEY = "ufw_compare_v1";
 const DATA_KIND_LABELS = {
   LIVE: "Data live",
   ESTIMASI: "Estimasi",
-  DEMO: "Demo sintetis",
+  DEMO: "Data contoh",
   TIDAK_TERSEDIA: "Tidak tersedia",
 };
 
@@ -1615,3 +1838,71 @@ function wireCompare() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+/* ---------- simulasi rombongan (2, 3, 4 orang per kamar) ---------- */
+
+const GROUP_ROOM_SIZES = [2, 3, 4];
+
+function wireGroupSimulation() {
+  const btn = document.getElementById("btn-group-sim");
+  if (!btn) return;
+  btn.addEventListener("click", runGroupSimulation);
+}
+
+/** Real searches for the same trip with 2, 3 and 4 people per room. No
+ * guessing: every row is a price the source gave for that composition. */
+async function runGroupSimulation() {
+  const status = document.getElementById("group-sim-status");
+  const out = document.getElementById("group-sim-result");
+  const size = Number.parseInt(document.getElementById("groupSize").value, 10);
+  if (!Number.isInteger(size) || size < 2 || size > 20) {
+    status.textContent = "Isi jumlah orang antara 2 dan 20.";
+    return;
+  }
+  const base = readForm();
+  const btn = document.getElementById("btn-group-sim");
+  btn.disabled = true;
+  out.innerHTML = "";
+  status.textContent = `Mencari harga untuk ${size} orang dengan 2, 3, dan 4 orang per kamar. Ini memakai 3 kali jatah pencarian Anda.`;
+  const rows = [];
+  for (const perRoom of GROUP_ROOM_SIZES) {
+    const rooms = Math.ceil(size / perRoom);
+    const input = { ...base, adults: size, childrenAges: [], rooms, departureEnd: base.departureStart };
+    let row = { perRoom, rooms, total: null, complete: false, note: "" };
+    try {
+      const res = await fetch(apiUrl("/api/search/trip"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        row.note = data.message || (data.errors && data.errors[0] && data.errors[0].message) || "Tidak bisa dicari";
+      } else {
+        const plan = data.results[0] || (data.partialResults || []).find((p) => p.provisionalTotalIdrMinor != null);
+        if (plan) {
+          row.total = plan.tripTotalIdrMinor != null ? plan.tripTotalIdrMinor : plan.provisionalTotalIdrMinor;
+          row.complete = plan.tripTotalIdrMinor != null;
+          row.note = row.complete ? "" : (plan.priceNotes || [])[0] || "total sementara";
+        } else {
+          row.note = (data.warnings || [])[0] || "Tidak ada harga untuk semua bagian";
+        }
+      }
+    } catch (_e) {
+      row.note = API_CONFIGURED ? "Layanan pencarian tidak menjawab" : "Pencarian belum aktif";
+    }
+    rows.push(row);
+    if (row.note && /jatah/i.test(row.note)) break;
+  }
+  btn.disabled = !API_CONFIGURED;
+  const priced = rows.filter((r) => r.total != null);
+  const best = priced.reduce((m, r) => (m == null || r.total < m.total ? r : m), null);
+  out.innerHTML = `<table class="sim-table"><thead><tr><th>Per kamar</th><th>Kamar</th><th>Total</th><th>Per orang</th><th>Catatan</th></tr></thead><tbody>${rows
+    .map(
+      (r) => `<tr${best && r === best ? ' class="best"' : ""}><td>${r.perRoom} orang</td><td>${r.rooms}</td><td>${r.total != null ? formatIdr(r.total) + (r.complete ? "" : " (sementara)") : "-"}</td><td>${r.total != null ? formatIdr(Math.round(r.total / size)) : "-"}</td><td>${esc(r.note)}</td></tr>`,
+    )
+    .join("")}</tbody></table>`;
+  status.textContent = best
+    ? `Paling hemat: ${best.perRoom} orang per kamar, sekitar ${formatIdr(Math.round(best.total / size))} per orang. Harga kamar isi 3 atau 4 dari sumber bisa berarti kamar triple atau quad; pastikan jenis kamarnya di halaman pemesanan.`
+    : "Belum ada komposisi yang punya harga lengkap.";
+}

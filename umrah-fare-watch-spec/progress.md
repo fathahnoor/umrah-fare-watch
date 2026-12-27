@@ -241,3 +241,11 @@
 - **Fix UI:** teks hero "Membandingkan provider aktif" kini dinamis dari `/api/providers/health` (menampilkan Google Flights + Google Hotels di mode live, bukan teks Mock yang hardcode).
 - **Verifikasi live:** pencarian CGK→JED mengembalikan 20 plan lengkap, semua menampilkan "Rute CGK → JED → CGK", hotel Makkah/Madinah tersedia, provider aktif Google Flights + Google Hotels.
 - Release gate PASS (tsc, lint, 132+ test, build, smoke, spec validator).
+
+### 2026-12-27: Tahap 2 (Duet, UFW-27-ZAMRUD-2)
+
+- **Harga live dibetulkan dari respons nyata SerpAPI:** titik jarak Masjidil Haram dan Masjid Nabawi; pencarian per pola (type 1 dan type 3 multi_city_json); anak dan bayi dikirim; tanggal pulang dari tanggal tiba + lama inap; kamar dibagi per komposisi dan dikali jumlah kamar; harga per malam x malam hanya perkiraan; hotel tanpa koordinat tidak ditaruh di masjid; pajak hotel dan pembatalan hanya dari bukti respons. Tanpa bukti pajak, hasil tampil sebagai total sementara.
+- **Kuota:** cache bersama, penggabungan permintaan kembar, batas harian, bulanan, dan per pengunjung, batas waktu, `GET /api/quota`.
+- **API Cloudflare Workers** (`src/worker`, `deploy/cloudflare/PANDUAN.md`), **harga acuan mingguan** (`reference/routes.json`, workflow Pages), **uji live** `npm run live-test` (maksimal 6 pencarian).
+- **Tampilan:** status API yang jujur, bahasa sehari-hari, perbandingan beda bandara dan geser tanggal setelah hotel, simulasi rombongan 2, 3, 4 orang per kamar.
+- Bukti live belum ada di repo: dijalankan pemilik kunci dengan `npm run live-test`.

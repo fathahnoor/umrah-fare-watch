@@ -76,6 +76,8 @@ export class CoverageService {
           childrenAges: [],
           patterns: COVERAGE_PATTERNS,
           cabin: "economy",
+          // Typical 9-night trip; coverage only asks whether flights exist.
+          stayNights: 9,
           now,
         });
         resultCount = discovery.candidates.length;

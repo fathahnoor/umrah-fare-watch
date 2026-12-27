@@ -1,0 +1,296 @@
+{
+ "_catatan": "Respons nyata SerpAPI diringkas, diambil 27 Des 2026 WIB",
+ "search_parameters": {
+  "engine": "google_flights",
+  "hl": "en",
+  "gl": "ID",
+  "type": "3",
+  "adults": 2,
+  "currency": "USD",
+  "multi_city_json": "[{\"departure_id\":\"CGK\",\"arrival_id\":\"JED\",\"date\":\"2027-02-15\"},{\"departure_id\":\"MED\",\"arrival_id\":\"CGK\",\"date\":\"2027-02-25\"}]"
+ },
+ "best_flights": [
+  {
+   "price": 1562,
+   "type": "Multi-city",
+   "total_duration": 875,
+   "layovers": [
+    {
+     "duration": 200,
+     "name": "Zayed International Airport",
+     "id": "AUH"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 18:00"
+     },
+     "arrival_airport": {
+      "name": "Zayed International Airport",
+      "id": "AUH",
+      "time": "2027-02-15 23:10"
+     },
+     "duration": 490,
+     "airline": "Etihad",
+     "flight_number": "EY 475",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Zayed International Airport",
+      "id": "AUH",
+      "time": "2027-02-16 02:30"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 04:35"
+     },
+     "duration": 185,
+     "airline": "Etihad",
+     "flight_number": "EY 603",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2008,
+   "type": "Multi-city",
+   "total_duration": 765,
+   "layovers": [
+    {
+     "duration": 75,
+     "name": "Dubai International Airport",
+     "id": "DXB"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 17:45"
+     },
+     "arrival_airport": {
+      "name": "Dubai International Airport",
+      "id": "DXB",
+      "time": "2027-02-15 23:00"
+     },
+     "duration": 495,
+     "airline": "Emirates",
+     "flight_number": "EK 357",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Dubai International Airport",
+      "id": "DXB",
+      "time": "2027-02-16 00:15"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 02:30"
+     },
+     "duration": 195,
+     "airline": "Emirates",
+     "flight_number": "EK 801",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2058,
+   "type": "Multi-city",
+   "total_duration": 610,
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 08:35"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-15 14:45"
+     },
+     "duration": 610,
+     "airline": "Garuda Indonesia",
+     "flight_number": "GA 990",
+     "travel_class": "Economy"
+    }
+   ]
+  }
+ ],
+ "other_flights": [
+  {
+   "price": 1939,
+   "type": "Multi-city",
+   "total_duration": 1080,
+   "layovers": [
+    {
+     "duration": 160,
+     "name": "Kuala Lumpur International Airport",
+     "id": "KUL"
+    },
+    {
+     "duration": 150,
+     "name": "Dubai International Airport",
+     "id": "DXB"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 12:30"
+     },
+     "arrival_airport": {
+      "name": "Kuala Lumpur International Airport",
+      "id": "KUL",
+      "time": "2027-02-15 15:45"
+     },
+     "duration": 135,
+     "airline": "Batik Air",
+     "flight_number": "OD 387",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Kuala Lumpur International Airport",
+      "id": "KUL",
+      "time": "2027-02-15 18:25"
+     },
+     "arrival_airport": {
+      "name": "Dubai International Airport",
+      "id": "DXB",
+      "time": "2027-02-15 21:45"
+     },
+     "duration": 440,
+     "airline": "Emirates",
+     "flight_number": "EK 347",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Dubai International Airport",
+      "id": "DXB",
+      "time": "2027-02-16 00:15"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 02:30"
+     },
+     "duration": 195,
+     "airline": "Emirates",
+     "flight_number": "EK 801",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2094,
+   "type": "Multi-city",
+   "total_duration": 770,
+   "layovers": [
+    {
+     "duration": 90,
+     "name": "Hamad International Airport",
+     "id": "DOH"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 00:20"
+     },
+     "arrival_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 05:00"
+     },
+     "duration": 520,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 955",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 06:30"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-15 09:10"
+     },
+     "duration": 160,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 1192",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2094,
+   "type": "Multi-city",
+   "total_duration": 795,
+   "layovers": [
+    {
+     "duration": 115,
+     "name": "Hamad International Airport",
+     "id": "DOH"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 08:45"
+     },
+     "arrival_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 13:25"
+     },
+     "duration": 520,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 959",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 15:20"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-15 18:00"
+     },
+     "duration": 160,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 1186",
+     "travel_class": "Economy"
+    }
+   ]
+  }
+ ]
+}

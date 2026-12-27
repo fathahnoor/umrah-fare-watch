@@ -270,7 +270,14 @@ export class WatchlistService {
   async checkAll(now: Date): Promise<{ checked: number; eventsCreated: number }> {
     let checked = 0;
     let eventsCreated = 0;
+    const live = this.searchService.isLiveSource();
+    const minGapMs = this.config.liveWatchlistMinIntervalHours * 3_600_000;
     for (const wl of this.repo.allWatchlists()) {
+      // Live sources are paid per search: re-check each watchlist at most
+      // once per LIVE_WATCHLIST_MIN_INTERVAL_HOURS.
+      if (live && wl.lastCheckedAt && now.getTime() - new Date(wl.lastCheckedAt).getTime() < minGapMs) {
+        continue;
+      }
       const result = await this.check(wl.ownerToken, wl.id, now);
       if (result.ok) {
         checked += 1;
@@ -384,6 +391,7 @@ function watchlistFingerprint(type: WatchlistType, input: unknown): string {
       String(i.maxStops ?? "-"),
       String(i.maxLayoverMinutes ?? "-"),
       String(i.maxTripDurationMinutes ?? "-"),
+      String(i.tripNights ?? "-"),
     );
   } else {
     const i = input as HotelWatchlistParams;
@@ -428,6 +436,12 @@ function validateFlightParams(raw: unknown, _now: Date): ValidationIssue[] {
   }
   if (!(typeof input.cabin === "string" && ["economy", "premium_economy", "business", "first"].includes(input.cabin))) {
     issues.push({ field: "input.cabin", code: "VALIDATION_ERROR", message: "Kelas kabin tidak valid" });
+  }
+  if (
+    input.tripNights !== undefined &&
+    !(typeof input.tripNights === "number" && Number.isInteger(input.tripNights) && input.tripNights >= 2 && input.tripNights <= 60)
+  ) {
+    issues.push({ field: "input.tripNights", code: "VALIDATION_ERROR", message: "Lama inap harus 2 sampai 60 malam" });
   }
   return issues;
 }

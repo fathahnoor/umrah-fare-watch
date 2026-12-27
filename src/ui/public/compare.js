@@ -60,7 +60,7 @@
       caveats.push("Total belum lengkap: ada biaya yang belum diketahui, tidak diurutkan sebagai termurah.");
     }
     if (Number.isFinite(expiresAt) && expiresAt < now) {
-      caveats.push("Harga sudah melewati masa berlaku cek, perlu dicek ulang sebelum lanjut ke provider.");
+      caveats.push("Harga sudah melewati masa berlaku cek, perlu dicek ulang sebelum memesan.");
     }
     return {
       id: `${plan.id || "plan"}@${response.observedAt || ""}`,
@@ -206,7 +206,7 @@
       {
         format: "umrah-fare-watch/perbandingan@1",
         catatan:
-          "Tanpa data pribadi. Harga per kursi dan per kamar bukan jaminan ketersediaan grup. Cek ulang ke provider sebelum memesan.",
+          "Tanpa data pribadi. Harga per kursi dan per kamar bukan jaminan ketersediaan grup. Cek ulang ke penjual sebelum memesan.",
         skenario: rankScenarios(list),
       },
       null,

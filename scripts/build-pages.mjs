@@ -81,7 +81,47 @@ function copyAllowlisted(srcDir, destDir) {
   return copied;
 }
 
-export function buildPages({ outDir, apiBase: rawApiBase }) {
+/** Validasi dan rampingkan berkas harga acuan sebelum ikut terbit. Hanya
+ * kolom yang dikenal yang disalin; berkas yang mencurigakan ditolak. */
+export function sanitizeReference(raw) {
+  if (raw.length > 200_000) throw new Error("reference-prices.json terlalu besar");
+  if (/api_key|SERPAPI_API_KEY/i.test(raw)) throw new Error("reference-prices.json memuat nama kunci; ditolak");
+  const v = JSON.parse(raw);
+  if (!v || v.schema !== "ufw-reference-v1" || !Array.isArray(v.items) || v.items.length > 50) {
+    throw new Error("reference-prices.json tidak sesuai skema ufw-reference-v1");
+  }
+  const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const str = (x, max = 200) => (typeof x === "string" ? x.slice(0, max) : null);
+  const hotel = (h) => (h && typeof h === "object" ? { name: str(h.name, 120), distanceKm: num(h.distanceKm) } : null);
+  return {
+    schema: "ufw-reference-v1",
+    label: str(v.label),
+    generatedAt: str(v.generatedAt, 40),
+    source: str(v.source),
+    searchesUsed: num(v.searchesUsed),
+    maxSearches: num(v.maxSearches),
+    items: v.items.map((i) => ({
+      id: str(i.id, 40),
+      label: str(i.label, 120),
+      origin: str(i.origin, 3),
+      departureDate: str(i.departureDate, 10),
+      travellers: { adults: num(i.travellers?.adults), children: num(i.travellers?.children), rooms: num(i.travellers?.rooms) },
+      nights: { makkah: num(i.nights?.makkah), madinah: num(i.nights?.madinah) },
+      pattern: str(i.pattern, 20),
+      checkedAt: str(i.checkedAt, 40),
+      status: ["LENGKAP", "SEMENTARA", "TIDAK_ADA_HARGA"].includes(i.status) ? i.status : "TIDAK_ADA_HARGA",
+      totalIdrMinor: num(i.totalIdrMinor),
+      perPersonIdrMinor: num(i.perPersonIdrMinor),
+      parts: { flight: num(i.parts?.flight), makkah: num(i.parts?.makkah), madinah: num(i.parts?.madinah) },
+      airline: str(i.airline, 80),
+      makkahHotel: hotel(i.makkahHotel),
+      madinahHotel: hotel(i.madinahHotel),
+      notes: Array.isArray(i.notes) ? i.notes.slice(0, 5).map((n) => str(n, 300)).filter(Boolean) : [],
+    })),
+  };
+}
+
+export function buildPages({ outDir, apiBase: rawApiBase, referenceJson }) {
   const apiBase = validateApiBase(rawApiBase);
   for (const file of ["app.js", "compare.js"]) {
     const check = spawnSync(process.execPath, ["--check", path.join(SRC, file)], { stdio: "pipe" });
@@ -123,13 +163,24 @@ export function buildPages({ outDir, apiBase: rawApiBase }) {
   writeFileSync(path.join(outDir, "404.html"), notFound);
   writeFileSync(path.join(outDir, ".nojekyll"), "");
 
+  // Harga acuan bertanggal (opsional). Tanpa berkas, situs tetap jadi.
+  let reference = null;
+  if (referenceJson && existsSync(referenceJson)) {
+    try {
+      reference = sanitizeReference(readFileSync(referenceJson, "utf8"));
+      writeFileSync(path.join(outDir, "reference-prices.json"), `${JSON.stringify(reference)}\n`);
+    } catch (err) {
+      console.warn(`Harga acuan dilewati: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
   const files = listFiles(outDir);
   for (const file of files) {
     if (FORBIDDEN_NAME.test(path.basename(file))) {
       throw new Error(`Berkas terlarang ikut ter-build: ${file}`);
     }
   }
-  return { outDir, apiBase, files, copied };
+  return { outDir, apiBase, files, copied, reference };
 }
 
 export function listFiles(dir, prefix = "") {
@@ -147,9 +198,10 @@ const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fil
 if (invokedDirectly) {
   const outDir = path.resolve(ROOT, process.argv[2] || "dist-pages");
   try {
-    const result = buildPages({ outDir, apiBase: process.env.UFW_API_BASE });
+    const result = buildPages({ outDir, apiBase: process.env.UFW_API_BASE, referenceJson: process.env.UFW_REFERENCE_JSON });
     console.log(`Pages build: ${result.files.length} berkas di ${outDir}`);
     console.log(result.apiBase ? `apiBase: ${result.apiBase}` : "apiBase kosong: UI akan menampilkan status API belum terhubung");
+    console.log(result.reference ? `harga acuan: ${result.reference.items.length} skenario, dicek ${result.reference.generatedAt}` : "harga acuan: tidak ada");
     if (!existsSync(path.join(outDir, "index.html"))) throw new Error("index.html tidak ada");
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));

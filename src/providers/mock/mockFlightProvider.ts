@@ -84,8 +84,9 @@ export function buildSegments(
   outboundAirport: string,
   returnAirport: string,
   stopCount: number,
+  returnLocalDate?: string,
 ): { segments: FlightSegment[]; outboundArrivalSaudiDate: string; returnDepartureSaudiDate: string } {
-  const returnDate = addDays(departureLocalDate, 10);
+  const returnDate = returnLocalDate ?? addDays(departureLocalDate, 10);
   let segments: FlightSegment[];
   if (stopCount === 0) {
     segments = [
@@ -148,7 +149,11 @@ export class MockFlightProvider implements FlightProvider {
           if (input.maxLayoverMinutes !== undefined && layover > input.maxLayoverMinutes) {
             continue;
           }
-          const returnDate = addDays(departureLocalDate, 10);
+          // Return date = Saudi arrival date + nights on the ground, like the
+          // live adapter; legacy callers without nights keep the 10-day trip.
+          const { outboundArrivalSaudiDate } = buildSegments(departureLocalDate, outboundAirport, returnAirport, stopCount);
+          const returnDate =
+            input.stayNights != null ? addDays(outboundArrivalSaudiDate, input.stayNights) : addDays(departureLocalDate, 10);
           const candidate: FlightCandidate = {
             id: stableId("flight", input.origin, outboundAirport, returnAirport, departureLocalDate, returnDate, pattern, stopCount),
             providerId: this.id,
@@ -214,6 +219,7 @@ export class MockFlightProvider implements FlightProvider {
       candidate.outboundAirport,
       candidate.returnAirport,
       candidate.stopCount,
+      candidate.returnLocalDate,
     );
 
     let totalIdrMinor = candidate.indicativeTotalMinor;

@@ -9,7 +9,7 @@ import { SqliteCoverageRepo } from "../src/store/coverage.js";
 import { openDb } from "../src/store/db.js";
 import { SqliteStore } from "../src/store/repositories.js";
 import { SqliteWatchlistRepo } from "../src/store/watchlist.js";
-import { baseInput, TEST_NOW } from "./helpers.js";
+import { baseInput, TEST_NOW, closeServer } from "./helpers.js";
 
 describe("API provider quota response", () => {
   it("returns a stable 429 response without falling back to mock data", async () => {
@@ -56,7 +56,7 @@ describe("API provider quota response", () => {
       expect(JSON.stringify(body)).not.toContain("provider detail must stay private");
       expect(body).not.toHaveProperty("results");
     } finally {
-      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await closeServer(server);
       store.close();
     }
   });

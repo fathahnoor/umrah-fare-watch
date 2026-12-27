@@ -516,3 +516,60 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   margin: 12px auto;
   max-width: 1100px;
 }
+.price-notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--ink-600);
+  font-size: 0.92rem;
+}
+.insight {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--emerald-900);
+  background: var(--sand-100);
+  border-radius: 6px;
+}
+.insight ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.ref-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.ref-card {
+  padding: 14px;
+  border: 1px solid var(--sand-100);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.ref-total {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.95rem;
+}
+.sim-table th,
+.sim-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--sand-100);
+  text-align: left;
+  vertical-align: top;
+}
+.sim-table tr.best td {
+  font-weight: 700;
+}
+#group-sim-result {
+  overflow-x: auto;
+  max-width: 100%;
+}
+button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -40,7 +40,8 @@
             Lihat cara menghitung total
           </button>
         </div>
-        <p class="provider-line">Memuat provider aktif...</p>
+        <p class="provider-line">Memeriksa sumber harga...</p>
+        <p class="hint" id="quota-line" hidden></p>
       </div>
     </section>
 
@@ -48,7 +49,7 @@
       <div class="container">
         <h2>Cara menghitung total</h2>
         <p>Total perjalanan = <strong>Tiket untuk semua penumpang</strong> + <strong>Hotel Makkah</strong> (semua kamar, semua malam) + <strong>Hotel Madinah</strong> (semua kamar, semua malam). Harga dikonversi ke Rupiah (IDR) memakai nilai tukar saat data diambil.</p>
-        <p>Belum termasuk: transfer darat, visa, transportasi dalam kota, makanan di luar rate (misalnya 3x makan sehari), jasa muthawif, tiket ziarah, bagasi atau fee yang tidak dinyatakan provider, asuransi, dan pengeluaran pribadi. Item yang belum lengkap biayanya tidak pernah dihitung sebagai nol.</p>
+        <p>Belum termasuk: transportasi antarkota, visa, transportasi dalam kota, makan di luar harga kamar (misalnya 3x makan sehari), jasa muthawif, tiket ziarah, bagasi atau biaya yang tidak disebut sumber, asuransi, dan pengeluaran pribadi. Item yang belum lengkap biayanya tidak pernah dihitung sebagai nol.</p>
       </div>
     </section>
 
@@ -198,6 +199,7 @@
           <div class="form-actions">
             <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Cari kombinasi</button>
             <button type="button" class="btn btn-ghost btn-lg" id="calendarBtn">Cek tanggal termurah</button>
+            <p class="hint" id="search-disabled-note" role="status" hidden></p>
           </div>
           <p class="hint" style="text-align:center;margin-top:10px">"Cek tanggal termurah" memindai setiap tanggal keberangkatan dalam rentang di atas dan menampilkan total lengkap per hari di <a href="#kalender">seksi Kalender harga</a>.</p>
         </form>
@@ -216,15 +218,40 @@
         <div id="results-header" class="results-header"></div>
         <div id="summary-cards" class="summary-cards"></div>
         <h2 class="results-heading">Kombinasi total termurah yang ditemukan</h2>
-        <p class="results-sub">Urutan: total lengkap terendah, lalu dibandingkan dari verifikasi, transit, durasi, dan pembatalan. Hanya kombinasi berstatus lengkap (COMPLETE) yang masuk peringkat utama.</p>
+        <p class="results-sub">Urutan: total lengkap terendah, lalu harga yang dicek langsung, transit lebih sedikit, perjalanan lebih singkat, dan bisa batal gratis. Hanya kombinasi dengan total lengkap yang masuk daftar utama.</p>
         <div id="plan-list" class="plan-list"></div>
         <div id="partial-section" hidden>
-          <h2 class="results-heading">Mungkin lebih murah, tetapi biaya belum lengkap</h2>
+          <h2 class="results-heading">Total sementara: semua bagian ada harganya, tetapi belum bisa disebut lengkap</h2>
           <p class="results-sub">Kombinasi ini belum dapat dijumlahkan sebagai total lengkap karena ada biaya atau komponen yang belum diketahui. Nilai yang hilang tidak pernah dihitung sebagai nol.</p>
           <div id="partial-list" class="plan-list"></div>
         </div>
         <div id="warnings" class="warnings" hidden></div>
         <div class="disclaimer" id="results-disclaimer"></div>
+      </div>
+    </section>
+
+    <section id="acuan" class="section-block" aria-labelledby="acuan-title" hidden>
+      <div class="container">
+        <h2 id="acuan-title">Harga acuan</h2>
+        <p class="ref-meta hint"></p>
+        <div class="ref-list"></div>
+      </div>
+    </section>
+
+    <section id="rombongan" class="section-block" aria-labelledby="rombongan-title">
+      <div class="container">
+        <h2 id="rombongan-title">Simulasi rombongan</h2>
+        <p>Untuk travel atau keluarga besar: bandingkan biaya per orang bila satu kamar diisi 2, 3, atau 4 orang. Tanggal, bandara, dan lama inap mengikuti isian pencarian di atas. Setiap komposisi dicari sungguhan ke sumber harga, tidak ditebak.</p>
+        <div class="form-row">
+          <div class="field">
+            <label for="groupSize">Jumlah orang (dewasa)</label>
+            <input type="number" id="groupSize" min="2" max="20" value="6" inputmode="numeric">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-group-sim">Hitung 2, 3, dan 4 orang per kamar</button>
+        <p class="hint">Google Flights hanya menghargai sampai 9 penumpang sekali cari. Untuk rombongan lebih besar, harga tiket grup perlu ditanyakan ke maskapai atau travel.</p>
+        <p id="group-sim-status" role="status" aria-live="polite"></p>
+        <div id="group-sim-result"></div>
       </div>
     </section>
 
@@ -284,7 +311,7 @@
         <p id="calendar-status" role="status" aria-live="polite"></p>
         <div id="calendar-summary" class="calendar-summary" hidden></div>
         <div id="calendar-grid" class="calendar-grid" hidden></div>
-        <p id="calendar-note" class="hint" hidden>Klik tanggal untuk langsung mencari kombinasi pada hari itu. Angka adalah total termurah yang ditemukan dari provider aktif, bukan jaminan termurah di seluruh internet.</p>
+        <p id="calendar-note" class="hint" hidden>Klik tanggal untuk langsung mencari kombinasi pada hari itu. Angka adalah total termurah yang ditemukan dari sumber yang aktif, bukan jaminan termurah di seluruh internet. Tanda * berarti total sementara (pajak hotel belum dipastikan sumber).</p>
         <h3 class="results-heading" style="margin-top:32px">Cakupan flight & hotel (365 hari)</h3>
         <p class="results-sub">Status per tanggal keberangkatan (F = flight) dan check-in hotel per kota (MK = Makkah, MD = Madinah). Klik tanggal dengan flight tersedia untuk langsung mencari pada hari itu.</p>
         <p id="coverage-status" role="status" aria-live="polite"></p>
@@ -294,9 +321,9 @@
         <ul class="status-legend">
           <li><span class="status-badge" data-state="HAS_RESULT">Tersedia</span> Total lengkap atau komponen tersedia untuk tanggal ini</li>
           <li><span class="status-badge" data-state="NOT_SCANNED">Belum dipindai</span> Belum dipindai untuk kombinasi ini</li>
-          <li><span class="status-badge" data-state="NO_RESULT">Tanpa hasil</span> Provider aktif sudah dicari, belum ada hasil</li>
-          <li><span class="status-badge" data-state="NOT_YET_SEARCHABLE">Belum bisa dicari</span> Tanggal di luar jangkauan pencarian hotel (frontier)</li>
-          <li><span class="status-badge" data-state="PROVIDER_UNAVAILABLE">Provider sibuk</span> Provider sedang tidak dapat digunakan</li>
+          <li><span class="status-badge" data-state="NO_RESULT">Tanpa hasil</span> Sudah dicari, belum ada hasil</li>
+          <li><span class="status-badge" data-state="NOT_YET_SEARCHABLE">Belum bisa dicari</span> Tanggal yang belum bisa dicari hotelnya</li>
+          <li><span class="status-badge" data-state="PROVIDER_UNAVAILABLE">Sumber harga tidak menjawab</span> Sumber harga sedang tidak bisa dipakai</li>
         </ul>
         <p>Setiap tanggal menampilkan <strong>F</strong> (flight), <strong>MK</strong> (hotel Makkah), dan <strong>MD</strong> (hotel Madinah) secara terpisah: misalnya Makkah sudah tersedia sementara Madinah belum dipindai. Anda bisa memutuskan apakah akan lanjut memproses dari info yang ada.</p>
         <p>Warna kartu tanggal menunjukkan kondisi gabungan flight dan kedua hotel:</p>
@@ -305,8 +332,8 @@
           <li><span class="cov-swatch" data-day-state="PARTIAL"></span> Flight tersedia + sebagian hotel tersedia</li>
           <li><span class="cov-swatch" data-day-state="FLIGHT_ONLY"></span> Flight tersedia, hotel belum dipindai</li>
           <li><span class="cov-swatch" data-day-state="NO_RESULT"></span> Ada komponen yang dicari tetapi tanpa hasil</li>
-          <li><span class="cov-swatch" data-day-state="FRONTIER"></span> Di luar jangkauan pencarian hotel (frontier)</li>
-          <li><span class="cov-swatch" data-day-state="UNAVAILABLE"></span> Provider sibuk</li>
+          <li><span class="cov-swatch" data-day-state="FRONTIER"></span> Belum bisa dicari hotelnya</li>
+          <li><span class="cov-swatch" data-day-state="UNAVAILABLE"></span> Sumber harga tidak menjawab</li>
         </ul>
         <p>Flight dan hotel memakai horizon terpisah. Sebuah tanggal bisa dapat dicari untuk tiket tetapi belum untuk hotel, dan sebaliknya.</p>
       </div>
@@ -315,9 +342,10 @@
     <section id="tentang" class="section-block" aria-labelledby="tentang-title">
       <div class="container">
         <h2 id="tentang-title">Tentang Umrah Fare Watch</h2>
-        <p><strong>Termurah yang ditemukan</strong> berarti harga terendah dari provider yang aktif saat data diambil, dengan batasan pencarian Anda, bukan jaminan termurah di seluruh internet.</p>
-        <p>Setiap hasil menampilkan provider yang dipakai, waktu data diambil, status verifikasi, kelengkapan biaya, dan batasan data. Produk tidak menjual tiket, memproses pembayaran, atau menangani visa dan paspor.</p>
-        <p>Aplikasi berjalan di <strong>mode demo (mock)</strong> secara default dan otomatis beralih ke <strong>data live</strong> saat provider real aktif (misal Google Flights dan Google Hotels). Data live tetap menampilkan provider, waktu data diambil, dan status verifikasi di setiap hasil.</p>
+        <p><strong>Termurah yang ditemukan</strong> berarti harga terendah dari sumber yang aktif saat harga dicek, dengan batasan pencarian Anda, bukan jaminan termurah di seluruh internet.</p>
+        <p>Setiap hasil menampilkan sumber harga, kapan harga dicek, apakah totalnya sudah lengkap, dan apa yang belum termasuk. Produk tidak menjual tiket, memproses pembayaran, atau menangani visa dan paspor.</p>
+        <p>Harga live diambil dari Google Flights dan Google Hotels lewat layanan pencarian yang dipasang pengelola. Bila layanan itu belum terhubung, situs ini tidak menampilkan data contoh sebagai pengganti; yang tampil hanya harga acuan bertanggal (bila ada) dan hasil yang pernah Anda simpan di perangkat ini. Setiap harga menuliskan sumber dan kapan dicek.</p>
+        <p>Jarak hotel adalah garis lurus ke Masjidil Haram atau Masjid Nabawi. Jarak jalan kaki biasanya lebih jauh.</p>
         <div class="disclaimer" id="about-disclaimer"></div>
         <div class="hotel-reminder" id="hotel-reminder"></div>
       </div>
@@ -327,7 +355,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="disclaimer" id="footer-disclaimer"></div>
-      <p class="footer-note">Umrah Fare Watch membandingkan data dari provider aktif, bukan seluruh penawaran di internet. Mode demo memakai data sintetis; saat provider real aktif, harga diambil langsung dari sumbernya.</p>
+      <p class="footer-note">Umrah Fare Watch membandingkan harga dari sumber yang aktif saat dicek, bukan seluruh penawaran di internet. Harga acuan bukan harga real-time.</p>
       <div class="visitor-counter" aria-label="Penghitung kunjungan">
         <span class="footer-note">Jumlah kunjungan:</span>
         <div id="histats_counter"></div>

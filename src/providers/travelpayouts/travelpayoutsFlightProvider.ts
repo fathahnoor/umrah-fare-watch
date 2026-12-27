@@ -8,6 +8,7 @@ import { normalizeToIdrMinor } from "../../domain/money.js";
 import { mockFxSnapshot } from "../fx.js";
 import { ProviderError, type FlightDiscoveryInput, type FlightDiscoveryResult, type FlightProvider, type FlightVerificationInput, type FlightVerificationResult, type ProviderHealthSnapshot } from "../types.js";
 import type { FlightCandidate, FlightObservation, ItineraryPattern, ProviderMode } from "../../domain/types.js";
+import { addDays } from "../../domain/dates.js";
 import type { AppConfig } from "../../config.js";
 
 export const TRAVELPAYOUTS_ADAPTER_VERSION = "travelpayouts-v1-disabled";
@@ -88,7 +89,11 @@ export class TravelpayoutsFlightProvider implements FlightProvider {
       url.searchParams.set("origin", input.origin);
       url.searchParams.set("destination", outboundAirport);
       url.searchParams.set("departure_at", input.departureStart);
-      url.searchParams.set("return_at", input.departureEnd);
+      // Return month/date follows the stay length, never the departure range end.
+      url.searchParams.set(
+        "return_at",
+        input.stayNights != null ? addDays(input.departureStart, input.stayNights) : input.departureEnd,
+      );
       url.searchParams.set("currency", "IDR");
       url.searchParams.set("market", "id");
       url.searchParams.set("limit", "30");

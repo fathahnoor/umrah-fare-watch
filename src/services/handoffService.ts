@@ -3,6 +3,7 @@
 // compare price and availability with the stored snapshot, show a change
 // summary, require explicit confirmation for the new price, then open only
 // allowlisted provider URLs. The app never processes payments or bookings.
+import { refFromSegments, SERPAPI_FLIGHT_PROVIDER_ID } from "../providers/serpapi/serpapiFlightProvider.js";
 import type { AppConfig } from "../config.js";
 import { REQUIRED_DISCLAIMER } from "./searchService.js";
 import { activeFlightProvider, activeHotelProvider, type ProviderRegistry } from "../providers/registry.js";
@@ -62,6 +63,7 @@ export class HandoffService {
         childrenAges: plan.components.flight.childrenAges,
         cabin: plan.components.flight.cabin,
         now,
+        maxPriceAgeMs: HANDOFF_MAX_PRICE_AGE_MS,
       });
       flightCheck = {
         changed: (observation.normalizedIdrAmountMinor ?? 0) !== (plan.flightPartyTotalIdrMinor ?? 0),
@@ -208,8 +210,10 @@ export class HandoffService {
         freeCancellationOnly: hotel.freeCancellationOnly,
         currency: "IDR",
         now,
+        maxPriceAgeMs: HANDOFF_MAX_PRICE_AGE_MS,
       });
-      const best = result.observations[0] ?? null;
+      // The same property, never the cheapest other hotel.
+      const best = result.observations.find((o) => o.propertyId === hotel.propertyId) ?? null;
       return {
         changed: (best?.normalizedIdrAmountMinor ?? 0) !== (hotel.normalizedIdrAmountMinor ?? 0),
         oldTotalIdrMinor: hotel.normalizedIdrAmountMinor,
@@ -225,6 +229,15 @@ export class HandoffService {
       };
     }
   }
+}
+
+/** Prices used to open a booking link must be at most this old. */
+export const HANDOFF_MAX_PRICE_AGE_MS = 15 * 60_000;
+
+/** Outbound legs only: those up to the arrival at the Saudi gateway. */
+function outboundSegments(f: TripPlan["components"]["flight"]): TripPlan["components"]["flight"]["segments"] {
+  const idx = f.segments.findIndex((s) => s.toAirport === f.outboundAirport);
+  return idx >= 0 ? f.segments.slice(0, idx + 1) : f.segments;
 }
 
 /** Rebuild a verification candidate from the stored flight observation. */
@@ -247,5 +260,7 @@ function candidateFromObservation(plan: TripPlan): FlightCandidate {
     expiresAt: f.expiresAt,
     verificationStatus: "INDICATIVE",
     canonicalKey: `handoff|${f.providerOfferId}`,
+    providerRef: f.providerId === SERPAPI_FLIGHT_PROVIDER_ID ? refFromSegments(outboundSegments(f)) ?? undefined : undefined,
+    arrivalSaudiDate: f.outboundArrivalSaudiDate,
   };
 }

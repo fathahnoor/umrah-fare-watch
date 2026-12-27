@@ -276,12 +276,45 @@ function buildSnapshot(
   };
 }
 
+/** Plain-language reasons a plan has no complete total. */
+export function priceNotesFor(plan: TripPlan): string[] {
+  const { flight, makkahHotel, madinahHotel } = plan.components;
+  const notes: string[] = [];
+  if (makkahHotel == null) notes.push("Hotel Makkah belum ada harganya untuk tanggal dan kamar ini");
+  if (madinahHotel == null) notes.push("Hotel Madinah belum ada harganya untuk tanggal dan kamar ini");
+  if (flightPriceCompleteness(flight) === "PARTIAL_FEES_UNKNOWN") notes.push("Pajak dan biaya tiket belum dinyatakan sumber");
+  for (const hotel of [makkahHotel, madinahHotel]) {
+    if (hotel == null) continue;
+    const city = hotel.city === "MAKKAH" ? "Makkah" : "Madinah";
+    if (/^Perkiraan/.test(hotel.rateName)) {
+      notes.push(`Harga hotel ${city} dihitung dari harga per malam, bukan total menginap dari sumber`);
+    } else if (hotelPriceCompleteness(hotel) === "PARTIAL_FEES_UNKNOWN") {
+      notes.push(`Sumber tidak menyebut apakah harga hotel ${city} sudah termasuk pajak dan biaya`);
+    }
+  }
+  if (flight.fxRate == null || makkahHotel?.fxRate === null || madinahHotel?.fxRate === null) {
+    notes.push("Kurs rupiah belum tersedia");
+  }
+  return notes;
+}
+
 export function toPlanSummary(plan: TripPlan, input: TripSearchInput): TripPlanSummary {
   const { flight, makkahHotel, madinahHotel } = plan.components;
+  const parts = [plan.flightPartyTotalIdrMinor, plan.makkahStayTotalIdrMinor, plan.madinahStayTotalIdrMinor];
+  const provisional =
+    plan.tripTotalIdrMinor == null && parts.every((p) => p != null)
+      ? (parts as number[]).reduce((a, b) => a + b, 0)
+      : null;
+  const checkedAt = [flight.observedAt, makkahHotel?.observedAt, madinahHotel?.observedAt]
+    .filter((t): t is string => t != null)
+    .sort()[0] as string;
   return {
     id: plan.id,
     tripTotalIdrMinor: plan.tripTotalIdrMinor,
     perPersonEquivalentIdrMinor: plan.perPersonEquivalentIdrMinor,
+    provisionalTotalIdrMinor: provisional,
+    priceNotes: plan.tripTotalIdrMinor == null ? priceNotesFor(plan) : [],
+    pricesCheckedAt: checkedAt,
     subtotals: {
       flight: plan.flightPartyTotalIdrMinor,
       makkah: plan.makkahStayTotalIdrMinor,
@@ -315,8 +348,8 @@ export function toPlanSummary(plan: TripPlan, input: TripSearchInput): TripPlanS
     },
     makkahHotel: makkahHotel ? toHotelSummary(makkahHotel) : null,
     madinahHotel: madinahHotel ? toHotelSummary(madinahHotel) : null,
-    included: ["Pajak dan biaya wajib yang diberikan provider", ...(makkahHotel?.boardType === "Termasuk sarapan" ? ["Sarapan Makkah"] : []), ...(madinahHotel?.boardType === "Termasuk sarapan" ? ["Sarapan Madinah"] : [])],
-    notIncluded: ["Transfer darat", "Visa", "Makanan di luar rate", "Bagasi atau fee yang tidak dinyatakan provider", "Asuransi", "Pengeluaran pribadi"],
+    included: [...(flightPriceCompleteness(flight) === "COMPLETE" ? ["Pajak dan biaya tiket yang dinyatakan sumber"] : []), ...(makkahHotel?.boardType === "Termasuk sarapan" ? ["Sarapan Makkah"] : []), ...(madinahHotel?.boardType === "Termasuk sarapan" ? ["Sarapan Madinah"] : [])],
+    notIncluded: ["Transportasi darat", "Visa", "Makan di luar harga kamar", "Bagasi atau biaya yang tidak disebut sumber", "Asuransi", "Pengeluaran pribadi"],
     calculationSnapshotVersion: plan.calculationSnapshot.formulaVersion,
     reasons: plan.calculationSnapshot.generatedReasons,
   };
@@ -333,6 +366,8 @@ function toHotelSummary(hotel: HotelObservation): TripPlanSummary["makkahHotel"]
     straightLineDistanceKm: hotel.straightLineDistanceKm,
     distanceSemantic: "STRAIGHT_LINE",
     freeCancellation: hotel.cancellation.freeCancellation,
+    cancellationText: hotel.cancellation.description,
+    priceIncludesTaxes: hotelPriceCompleteness(hotel) === "COMPLETE",
     cancellationDeadline: hotel.cancellation.deadlineLocalDate,
     dueNowAmountMinor: hotel.dueNowAmountMinor,
     dueAtPropertyAmountMinor: hotel.dueAtPropertyAmountMinor,

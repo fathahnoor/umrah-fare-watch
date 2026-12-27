@@ -8,12 +8,11 @@ import path from "node:path";
 import vm from "node:vm";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-// @ts-expect-error plain ESM script without type declarations
 import { buildPages, buildCsp, validateApiBase } from "../scripts/build-pages.mjs";
 // @ts-expect-error plain ESM script without type declarations
 import { createPagesServer } from "../scripts/preview-pages.mjs";
 import { addDays, todayLocalDate } from "../src/domain/dates.js";
-import { TEST_NOW, withCorsServer } from "./helpers.js";
+import { TEST_NOW, withCorsServer, closeServer } from "./helpers.js";
 
 const API = "https://api.umrah.example";
 let outDir: string;
@@ -30,7 +29,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await closeServer(server);
   rmSync(outDir, { recursive: true, force: true });
 });
 

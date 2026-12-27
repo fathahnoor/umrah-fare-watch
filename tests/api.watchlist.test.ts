@@ -7,7 +7,7 @@ import { SqliteCoverageRepo } from "../src/store/coverage.js";
 import { openDb } from "../src/store/db.js";
 import { SqliteStore } from "../src/store/repositories.js";
 import { SqliteWatchlistRepo } from "../src/store/watchlist.js";
-import { baseInput, TEST_NOW } from "./helpers.js";
+import { baseInput, TEST_NOW, closeServer } from "./helpers.js";
 
 const HOUR_MS = 3_600_000;
 
@@ -248,6 +248,6 @@ async function withServer(
       current = d;
     });
   } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await closeServer(server);
   }
 }

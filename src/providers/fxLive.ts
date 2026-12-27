@@ -52,21 +52,29 @@ export function convertToIdrRate(rates: Record<string, number>, currency: string
   return idr / perBase;
 }
 
+/** Keyless daily rates (ExchangeRate-API open access, attribution required:
+ * https://www.exchangerate-api.com/docs/free). Used by live adapters when no
+ * FX_API_KEY is set, so a live price is never converted with a made-up rate. */
+export const KEYLESS_FX_HOST = "open.er-api.com";
+export const KEYLESS_FX_URL = "https://open.er-api.com/v6/latest/USD";
+
 export async function liveFxSnapshot(
   currency: CurrencyCode,
   apiKey: string | null,
   apiUrl: string,
   now: Date,
 ): Promise<FxSnapshot> {
-  if (!apiKey) {
+  const url = new URL(apiUrl);
+  if (!apiKey && url.hostname !== KEYLESS_FX_HOST) {
     throw new ProviderError("ACCESS_NOT_CONFIGURED", "FX_API_KEY belum tersedia", { retryable: false });
   }
-  const url = new URL(apiUrl);
   // exchangerate.host authenticates via access_key; open.er-api.com ignores it.
-  url.searchParams.set("access_key", apiKey);
+  if (apiKey) {
+    url.searchParams.set("access_key", apiKey);
+  }
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   } catch {
     throw new ProviderError("PROVIDER_UNAVAILABLE", "FX API tidak dapat dijangkau", { retryable: true });
   }

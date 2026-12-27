@@ -18,6 +18,7 @@ describe("SerpAPI adapter contract fixtures (offline, no key)", () => {
       childrenAges: [],
       patterns: ["ROUNDTRIP_JED"],
       cabin: "economy",
+      stayNights: 9,
       now: NOW,
     };
     const candidates = mapGoogleFlightsPayload(
@@ -42,7 +43,8 @@ describe("SerpAPI adapter contract fixtures (offline, no key)", () => {
         price_insights: { lowest_price: 400, typical_price_range: [400, 520] },
       },
       input,
-      NOW,
+      "ROUNDTRIP_JED",
+      NOW.toISOString(),
     );
     expect(candidates).toHaveLength(1);
     const c = candidates[0] as FlightCandidate;
@@ -52,6 +54,8 @@ describe("SerpAPI adapter contract fixtures (offline, no key)", () => {
     expect(c.stopCount).toBe(0);
     expect(c.indicativeTotalMinor).toBe(41250);
     expect(c.currency).toBe("USD");
+    // Stage 2: return = arrival in Saudi Arabia (5 Dec) + 9 nights.
+    expect(c.returnLocalDate).toBe("2029-12-14");
     expect(new Date(c.expiresAt).getTime()).toBe(NOW.getTime() + 6 * 3_600_000);
   });
 
@@ -152,16 +156,17 @@ describe("SerpAPI adapter contract fixtures (offline, no key)", () => {
       input,
       NOW,
     );
-    expect(observations).toHaveLength(2);
+    // Stage 2: the radius is applied in the mapping and the distance is to
+    // Masjidil Haram, so the far hotel (about 10 km away) is left out.
+    expect(observations).toHaveLength(1);
     const near = observations.find((o) => o.propertyName === "Swissotel Makkah");
     const far = observations.find((o) => o.propertyName === "Far Hotel");
     expect(near?.city).toBe("MAKKAH");
-    expect(near?.straightLineDistanceKm).toBeLessThan(5);
+    expect(near?.straightLineDistanceKm).toBeLessThan(0.5);
     expect(near?.normalizedIdrAmountMinor).not.toBeNull();
     expect(near?.nights).toBe(5);
     expect(near?.verificationStatus).toBe("LIVE_VERIFIED");
-    expect(far?.straightLineDistanceKm).toBeGreaterThan(10);
-    expect(far?.normalizedIdrAmountMinor).not.toBeNull();
+    expect(far).toBeUndefined();
   });
 
   it("feesIncludedInTotal makes the plan total COMPLETE without an itemized fee line", () => {
@@ -222,8 +227,10 @@ describe("SerpAPI adapter contract fixtures (offline, no key)", () => {
       },
       NOW,
     )[0] as NonNullable<ReturnType<typeof mapGoogleHotelsPayload>[number]>;
-    expect(hotelObs.feesIncludedInTotal).toBe(true);
-    expect(hotelPriceCompleteness(hotelObs)).toBe("COMPLETE");
+    // Stage 2: no extracted_before_taxes_fees in the response = no evidence
+    // that taxes are included, so the hotel is not a complete price.
+    expect(hotelObs.feesIncludedInTotal).toBe(false);
+    expect(hotelPriceCompleteness(hotelObs)).toBe("PARTIAL_FEES_UNKNOWN");
   });
 
   it("straightLineKm returns 0 for the same point and sane values for known pairs", () => {

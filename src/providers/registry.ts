@@ -4,6 +4,7 @@ import { DuffelFlightProvider } from "./duffel/duffelFlightProvider.js";
 import { DuffelHotelProvider } from "./duffel/duffelHotelProvider.js";
 import { MockFlightProvider } from "./mock/mockFlightProvider.js";
 import { MockHotelProvider } from "./mock/mockHotelProvider.js";
+import { SerpapiClient, type SerpapiCacheStore, type SerpapiCounterStore } from "./serpapi/serpapiClient.js";
 import { SerpapiFlightProvider } from "./serpapi/serpapiFlightProvider.js";
 import { SerpapiHotelProvider } from "./serpapi/serpapiHotelProvider.js";
 import { TravelpayoutsFlightProvider } from "./travelpayouts/travelpayoutsFlightProvider.js";
@@ -12,6 +13,24 @@ import type { FlightProvider, HotelProvider, ProviderHealthSnapshot } from "./ty
 export interface ProviderRegistry {
   flightProviders: FlightProvider[];
   hotelProviders: HotelProvider[];
+  /** Shared SerpAPI client (cache + budget) when a SerpAPI key is set. */
+  serpapi?: SerpapiClient;
+}
+
+export interface RegistryStores {
+  serpapiCache?: SerpapiCacheStore;
+  serpapiCounters?: SerpapiCounterStore;
+}
+
+/** One client for flights and hotels so cache and budget are shared. */
+export function createSerpapiClient(config: AppConfig, stores: RegistryStores = {}): SerpapiClient {
+  return new SerpapiClient(config.serpapiKey, {
+    cache: stores.serpapiCache,
+    counters: stores.serpapiCounters,
+    budget: { dailyLimit: config.serpapiDailyLimit, monthlyLimit: config.serpapiMonthlyLimit },
+    cacheTtlMs: config.serpapiCacheTtlMs,
+    timeoutMs: config.serpapiTimeoutMs,
+  });
 }
 
 export function createMockRegistry(hotelFrontierDays: number = MOCK_HOTEL_FRONTIER_DAYS): ProviderRegistry {
@@ -28,7 +47,7 @@ export function createMockRegistry(hotelFrontierDays: number = MOCK_HOTEL_FRONTI
  * and any per-provider access flag are set; while disabled the app keeps using
  * mock and calling a real adapter throws ACCESS_NOT_CONFIGURED.
  */
-export function createRegistry(config: AppConfig): ProviderRegistry {
+export function createRegistry(config: AppConfig, stores: RegistryStores = {}): ProviderRegistry {
   const realFlightActive =
     config.realProvidersEnabled &&
     (config.travelpayoutsToken != null || config.duffelToken != null || config.serpapiKey != null);
@@ -42,11 +61,13 @@ export function createRegistry(config: AppConfig): ProviderRegistry {
     flightProviders.push(new DuffelFlightProvider(config));
     hotelProviders.push(new DuffelHotelProvider(config));
   }
+  let serpapi: SerpapiClient | undefined;
   if (config.serpapiKey) {
-    flightProviders.push(new SerpapiFlightProvider(config));
-    hotelProviders.push(new SerpapiHotelProvider(config));
+    serpapi = createSerpapiClient(config, stores);
+    flightProviders.push(new SerpapiFlightProvider(config, serpapi));
+    hotelProviders.push(new SerpapiHotelProvider(config, serpapi));
   }
-  return { flightProviders, hotelProviders };
+  return serpapi ? { flightProviders, hotelProviders, serpapi } : { flightProviders, hotelProviders };
 }
 
 /** First enabled provider, falling back to the mock adapter at index 0. */

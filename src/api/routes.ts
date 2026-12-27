@@ -9,6 +9,9 @@ import type { CoverageService } from "../services/coverageService.js";
 import type { HandoffService } from "../services/handoffService.js";
 import type { SearchService } from "../services/searchService.js";
 import type { WatchlistService } from "../services/watchlistService.js";
+import type { SerpapiCounterStore, SerpapiUsage } from "../providers/serpapi/serpapiClient.js";
+import { quotaView } from "./quotaView.js";
+import { searchUnits, visitorId, VisitorLimiter, visitorLimitMessage } from "../services/visitorLimit.js";
 
 export interface RouteDeps {
   searchService: SearchService;
@@ -18,6 +21,10 @@ export interface RouteDeps {
   handoffService: HandoffService;
   config: AppConfig;
   now: () => Date;
+  visitorCounters?: SerpapiCounterStore;
+  quotaUsage?: () => Promise<SerpapiUsage | null>;
+  /** True when the active flight source is a paid live provider. */
+  isLive?: () => boolean;
 }
 
 function calendarWindow(
@@ -78,7 +85,39 @@ export function createRoutes(deps: RouteDeps): Router {
     });
   });
 
+  const visitorLimiter = deps.visitorCounters
+    ? new VisitorLimiter(deps.visitorCounters, deps.config.visitorDailySearchLimit)
+    : null;
+  // Salt per process: the hash only groups one visitor's requests for a day.
+  const visitorSalt = Math.random().toString(36).slice(2);
+
+  /** Per-visitor allowance for live sources. Writes 429 and returns false
+   * when the visitor has used up today's share. */
+  async function allowVisitor(req: Request, res: Response, units: number): Promise<boolean> {
+    if (!visitorLimiter || !(deps.isLive?.() ?? false)) return true;
+    const id = await visitorId(req.ip ?? "unknown", visitorSalt);
+    const check = await visitorLimiter.reserve(id, units, deps.now());
+    if (check.ok) return true;
+    const retryAfterSec = Math.max(1, Math.ceil((new Date(check.resetAt).getTime() - deps.now().getTime()) / 1000));
+    res.status(429).set("Retry-After", String(retryAfterSec)).json({
+      code: "VISITOR_LIMIT",
+      message: visitorLimitMessage(check),
+      retryable: false,
+      used: check.used,
+      limit: check.limit,
+      resetAt: check.resetAt,
+      correlationId: res.locals.correlationId,
+    });
+    return false;
+  }
+
+  router.get("/quota", async (_req: Request, res: Response) => {
+    const usage = deps.quotaUsage ? await deps.quotaUsage() : null;
+    res.json(quotaView(usage, deps.isLive?.() ?? false, deps.config.visitorDailySearchLimit));
+  });
+
   router.post("/search/trip", searchLimiter, async (req: Request, res: Response) => {
+    if (!(await allowVisitor(req, res, searchUnits("trip", 0)))) return;
     const outcome = await deps.searchService.searchTrip(req.body, deps.now());
     if (!outcome.ok) {
       res.status(400).json({
@@ -93,6 +132,7 @@ export function createRoutes(deps: RouteDeps): Router {
   });
 
   router.post("/search/calendar", searchLimiter, async (req: Request, res: Response) => {
+    if (!(await allowVisitor(req, res, searchUnits("calendar", deps.config.realProviderCalendarDaysCap)))) return;
     const outcome = await deps.searchService.searchCalendar(req.body, deps.now());
     if (!outcome.ok) {
       res.status(400).json({

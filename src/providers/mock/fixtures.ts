@@ -29,8 +29,8 @@ export const SCENARIO = {
 } as const;
 
 export const CITY_AREAS: Record<City, { label: string; latitude: number; longitude: number }> = {
-  MAKKAH: { label: "Makkah", latitude: 21.3891, longitude: 39.8579 },
-  MADINAH: { label: "Madinah", latitude: 24.5247, longitude: 39.5692 },
+  MAKKAH: { label: "Makkah", latitude: 21.4225, longitude: 39.8262 },
+  MADINAH: { label: "Madinah", latitude: 24.4672, longitude: 39.6111 },
 };
 
 export const DISTANCE_SEMANTIC = "STRAIGHT_LINE";

@@ -1,30 +1,42 @@
 # Deploy frontend statis ke GitHub Pages (https://<owner>.github.io/umrah-fare-watch/).
 # Hanya dist-pages (allowlist aset UI) yang diunggah: tanpa sumber server,
-# log, file env, atau database. API tetap berjalan di server tepercaya.
+# log, file env, atau database.
+#
+# Harga acuan: setiap Senin 07.30 WIB (dan saat dijalankan manual) workflow
+# mengambil harga nyata beberapa rute populer memakai secret repo
+# SERPAPI_API_KEY, dibatasi reference/routes.json (maxSearches), lalu
+# menerbitkannya sebagai reference-prices.json. Pada push biasa, berkas yang
+# sudah terbit dipakai ulang. Tanpa secret, langkah itu berhenti rapi dan
+# situs tetap terbit. Workflow ini tidak pernah berjalan untuk pull request,
+# jadi kode dari pull request tidak pernah dijalankan dengan secret.
 #
 # Sebelum dipakai (oleh pemilik repo):
 # 1. Settings > Pages > Source: GitHub Actions.
 # 2. Settings > Secrets and variables > Actions > Variables: UFW_API_BASE
-#    berisi origin HTTPS API, misalnya https://api.contoh.id (bukan rahasia).
-# 3. Di server API set CORS_ALLOWED_ORIGINS=https://<owner>.github.io
+#    berisi alamat HTTPS API (misalnya Worker *.workers.dev). Bukan rahasia.
+# 3. Opsional: Secrets: SERPAPI_API_KEY (dan FX_API_KEY) untuk harga acuan.
 name: Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * 1"
 
 permissions:
   contents: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
+    # Manual runs can pick any ref: secrets and deploy stay on main only.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,11 +48,36 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx vitest run
+        env:
+          UFW_TEST_WORKERS: "2"
+      - name: Harga acuan baru (hanya terjadwal atau manual)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          FX_API_KEY: ${{ secrets.FX_API_KEY }}
+        run: npx tsx scripts/reference-prices.ts reference-out.json
+      - name: Pakai harga acuan yang sudah terbit bila belum ada yang baru
+        env:
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/reference-prices.json
+        run: |
+          if [ ! -s reference-out.json ]; then
+            curl -fsSL --max-time 20 "$PAGES_URL" -o reference-out.json || rm -f reference-out.json
+          fi
+          ls -l reference-out.json 2>/dev/null || echo "Belum ada harga acuan"
       - name: Build static Pages bundle
         env:
           UFW_API_BASE: ${{ vars.UFW_API_BASE }}
           UFW_PAGES_BASE_PATH: /${{ github.event.repository.name }}/
+          UFW_REFERENCE_JSON: reference-out.json
         run: npm run build:pages
+      - name: Build Cloudflare Worker bundle (untuk ditempel di dashboard)
+        run: npm run build:worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-bundle
+          path: dist-worker/worker.js
+          retention-days: 30
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

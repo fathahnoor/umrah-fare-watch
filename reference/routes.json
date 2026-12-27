@@ -1,0 +1,9 @@
+{
+  "_catatan": "Skenario harga acuan untuk workflow terjadwal. Tiap skenario memakai sekitar 3 sampai 4 pencarian SerpAPI. Ubah daftar ini bila perlu, jaga jumlahnya agar maxSearches tidak terlampaui.",
+  "maxSearches": 12,
+  "scenarios": [
+    { "id": "cgk-45", "label": "Jakarta, sekitar 6 minggu lagi", "origin": "CGK", "departureOffsetDays": 45, "adults": 2, "childrenAges": [], "rooms": 1, "makkahNights": 5, "madinahNights": 4, "pattern": "ROUNDTRIP_JED" },
+    { "id": "cgk-90", "label": "Jakarta, sekitar 3 bulan lagi", "origin": "CGK", "departureOffsetDays": 90, "adults": 2, "childrenAges": [], "rooms": 1, "makkahNights": 5, "madinahNights": 4, "pattern": "ROUNDTRIP_JED" },
+    { "id": "sub-60", "label": "Surabaya, sekitar 2 bulan lagi", "origin": "SUB", "departureOffsetDays": 60, "adults": 2, "childrenAges": [], "rooms": 1, "makkahNights": 5, "madinahNights": 4, "pattern": "ROUNDTRIP_JED" }
+  ]
+}

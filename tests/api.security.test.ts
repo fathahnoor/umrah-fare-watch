@@ -9,7 +9,7 @@ import { openDb } from "../src/store/db.js";
 import { SqliteStore } from "../src/store/repositories.js";
 import { SqliteWatchlistRepo } from "../src/store/watchlist.js";
 import { createApp } from "../src/api/server.js";
-import { TEST_NOW, withServer } from "./helpers.js";
+import { TEST_NOW, withServer, closeServer } from "./helpers.js";
 
 // Rate limit buckets are per-process; start every case clean so counts from
 // other files or cases cannot leak in.
@@ -140,7 +140,7 @@ describe("API security hardening", () => {
       const swept = new SqliteAuthRepo(db).deleteExpiredSessions(new Date(TEST_NOW.getTime() + 31 * 86_400_000));
       expect(swept).toBe(1);
     } finally {
-      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await closeServer(server);
     }
   });
 

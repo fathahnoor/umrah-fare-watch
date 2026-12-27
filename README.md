@@ -13,7 +13,7 @@ Spesifikasi kanonis berada di `umrah-fare-watch-spec/`. Dokumen tersebut adalah 
 - **Fitur inti:** pencarian kombinasi, kalender harga, kalender cakupan per kota, watchlist + alert, dan alur lanjut-booking aman (detail di seksi Fitur).
 - **Kualitas:** release gate otomatis (`npm run release-gate`) yang menjalankan typecheck, lint, test, build, smoke test, dan validasi spesifikasi. Data provider real hanya ditampilkan setelah smoke test server-side untuk rute Indonesia lulus, demi menjaga keterbukaan data.
 - **Kuota provider:** kuota bulanan yang habis dibedakan dari pembatasan permintaan per jam. API dan UI menampilkan respons khusus, menghentikan panggilan provider lanjutan, dan tidak mengganti data live dengan data mock.
-- **Deployment publik:** VPS produksi tersedia melalui `https://103.226.139.211`. Nginx mengalihkan HTTP ke HTTPS dan memakai sertifikat IP short-lived Let's Encrypt dengan renewal otomatis.
+- **Deployment publik:** host VPS lama tidak merespons per 27 Desember 2026, jadi belum ada API publik. Jalur yang disiapkan: API pencarian di Cloudflare Workers gratis (lihat bagian Tahap 2). Konfigurasi Nginx untuk server sendiri tetap ada di `deploy/`.
 - **Keamanan dan responsif (16 Agustus 2026):** penguatan API (rate limit, security headers + CSP, sesi ter-hash, lihat seksi Keamanan) dan tata letak yang nyaman dari layar hape 360px sampai desktop lebar: header ringkas tanpa geser horizontal, kartu hasil 2 kolom di desktop, format harga ringkas di kalender, dan kontrol sentuh minimal 44px.
 
 Catatan: angka fitur dan milestone berubah cepat; detail terkini ada di `umrah-fare-watch-spec/progress.md`, bukan di README ini.
@@ -55,6 +55,20 @@ Mulai 27 Desember 2026 M (1448 H), frontend bisa dipasang sebagai situs statis d
 - **Workflow:** `.github/workflows/pages.yml` (izin minimum: `contents: read`; job deploy saja yang mendapat `pages: write` dan `id-token: write`). Pemilik repo mengaktifkan Settings > Pages > Source: GitHub Actions dan mengisi variabel repo `UFW_API_BASE`.
 - **Pratinjau lokal:** `npm run build:pages && npm run preview:pages` lalu buka `http://localhost:4173/umrah-fare-watch/`. Untuk API lokal, jalankan `CORS_ALLOWED_ORIGINS=http://localhost:4173 npm run dev` dan build dengan `UFW_API_BASE` HTTPS (http hanya diterima di browser untuk localhost lewat `config.js` server).
 - **Server lama tetap kompatibel:** Express tetap menyajikan UI yang sama dengan `config.js` default (API same-origin).
+
+## Tahap 2 (27 Desember 2026 M (1448 H))
+
+**Harga live yang benar.** Diperbaiki dari respons nyata SerpAPI: jarak garis lurus ke Masjidil Haram (21.4225, 39.8262) dan Masjid Nabawi (24.4672, 39.6111); tiap pola dicari sendiri (pulang-pergi lewat type 1, open jaw lewat type 3 `multi_city_json`); umur anak dikirim (2 sampai 11 anak, di bawah 2 bayi, 12 ke atas dewasa); tanggal pulang = tanggal tiba di Saudi + malam Makkah + malam Madinah; rombongan dibagi per kamar dan tiap komposisi kamar dicari lalu dikali jumlah kamar; harga per malam x malam hanya perkiraan; hotel tanpa koordinat tidak ditaruh di masjid; pajak hotel dianggap termasuk hanya bila respons membawa `extracted_before_taxes_fees`, dan pembatalan hanya dari `free_cancellation`. Tanpa bukti itu hasil tampil sebagai **total sementara** dengan catatan, bukan total lengkap. Lebih dari 9 penumpang tidak diberi harga tiket.
+
+**Hemat kuota.** Satu klien SerpAPI bersama (`src/providers/serpapi/serpapiClient.ts`): cache per permintaan yang sama (SQLite di Express, KV di Worker), penggabungan permintaan kembar, batas harian dan bulanan, batas per pengunjung, batas waktu, pesan jelas saat jatah habis, dan umur harga di setiap hasil. `GET /api/quota` menunjukkan sisa jatah tanpa rahasia.
+
+**API tanpa server sendiri.** `src/worker/` menjalankan pencarian paket dan kalender di Cloudflare Workers gratis dengan kode domain dan penyedia yang sama. Panduan lima langkah: `deploy/cloudflare/PANDUAN.md`. Bundel: `npm run build:worker` (juga tersedia sebagai artifact `worker-bundle` di workflow Pages). Akun, pantauan, kalender cakupan, dan lanjut pesan tetap di Express; tampilan menyembunyikannya bila API tidak menyediakannya.
+
+**Harga acuan bertanggal.** Workflow Pages berjalan tiap Senin 07.30 WIB, mengambil harga rute di `reference/routes.json` (paling banyak 12 pencarian) memakai secret repo `SERPAPI_API_KEY`, dan menerbitkan `reference-prices.json`. Tampilan menyebutnya "Harga acuan, dicek pada ...", tidak pernah real-time. Tanpa secret, langkah itu berhenti rapi dan situs tetap terbit. Workflow tidak berjalan untuk pull request.
+
+**Uji live (pemilik kunci).** `SERPAPI_API_KEY=... npm run live-test` (Windows: `set SERPAPI_API_KEY=...` lalu `npm run live-test`). Paling banyak 6 pencarian, mencetak waktu, sumber, nominal, dan hitungan ulang total; kunci tidak pernah dicetak.
+
+**Jenis tes.** Simulasi: data mock dan server lokal (`tests/serpapi.client.test.ts`, `tests/worker.test.ts`, `tests/ui.pages.test.ts`). Contoh nyata: respons SerpAPI asli yang diringkas di `tests/fixtures/serpapi-real/` (`tests/providers.serpapi.realSamples.test.ts`, `tests/search.realSamples.test.ts`). Bukti live: hanya dari `npm run live-test` dengan kunci asli; tidak ada di repo.
 
 ## Bandingkan skenario (jamaah dan travel)
 

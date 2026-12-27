@@ -77,6 +77,18 @@ export function createTestApp(now: Date = TEST_NOW): AppContext {
   return { app, config, store, registry };
 }
 
+/** Read or cancel every pending test response, then close the server and
+ * its keep-alive sockets so nothing holds the process open. */
+export async function closeServer(server: import("node:http").Server): Promise<void> {
+  const drain = (globalThis as { __ufwDrainResponses?: () => Promise<void> }).__ufwDrainResponses;
+  if (drain) await drain();
+  server.closeIdleConnections();
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    server.closeAllConnections();
+  });
+}
+
 export async function withServer(
   now: Date = TEST_NOW,
   fn: (baseUrl: string) => Promise<void>,
@@ -92,7 +104,7 @@ export async function withServer(
   try {
     await fn(`http://127.0.0.1:${address.port}`);
   } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await closeServer(server);
   }
 }
 
@@ -115,6 +127,6 @@ export async function withCorsServer(fn: (baseUrl: string) => Promise<void>, ori
   try {
     await fn(`http://127.0.0.1:${port}`);
   } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await closeServer(server);
   }
 }

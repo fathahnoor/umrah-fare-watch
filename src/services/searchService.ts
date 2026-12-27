@@ -1,7 +1,6 @@
 // Search orchestration (03_TECHNICAL_ARCHITECTURE.md section 5).
 // Bounded: verify maxFlightsForHotelEnrichmentPerSearch candidates, keep up to
 // maxHotelResultsPerCity per city, return maxTripPlansReturned ranked plans.
-import { randomUUID } from "node:crypto";
 import type { AppConfig } from "../config.js";
 import { composeTrip, deriveCityDates, toPlanSummary } from "../composer/tripComposer.js";
 import { addDays } from "../domain/dates.js";
@@ -70,6 +69,12 @@ function isProviderCapacityError(category: ErrorCategory): boolean {
 }
 
 function providerFailureWarning(error: ProviderError, activity: string): string {
+  if (error.category === "QUOTA_EXCEEDED" && error.quotaScope && error.quotaScope !== "PROVIDER") {
+    return error.message;
+  }
+  if (error.category === "VALIDATION_ERROR") {
+    return error.message;
+  }
   if (error.category === "QUOTA_EXCEEDED") {
     return `Kuota API untuk ${activity} telah habis. Data demo tidak digunakan sebagai pengganti data live.`;
   }
@@ -94,7 +99,7 @@ export class SearchService {
     }
     const input = validated.data;
     const fingerprint = searchFingerprint(input);
-    const requestId = randomUUID();
+    const requestId = crypto.randomUUID();
     const observedAt = now.toISOString();
     const warnings: string[] = [];
     const unavailableProviders: TripSearchResponse["unavailableProviders"] = [];
@@ -108,7 +113,9 @@ export class SearchService {
     // 1. Broad discovery across origins and patterns, bounded by price order.
     const allCandidates: FlightCandidate[] = [];
     for (const origin of input.origins) {
-      const discovery = await flightProvider.discover({
+      let discovery;
+      try {
+       discovery = await flightProvider.discover({
         origin,
         departureStart: input.departureStart,
         departureEnd: input.departureEnd,
@@ -119,9 +126,32 @@ export class SearchService {
         maxStops: input.maxStops,
         maxLayoverMinutes: input.maxLayoverMinutes,
         maxTripDurationMinutes: input.maxTripDurationMinutes,
+        stayNights: input.makkahNights + input.madinahNights,
         now,
       });
+      } catch (err) {
+        if (!(err instanceof ProviderError)) {
+          throw err;
+        }
+        unavailableProviders.push({
+          id: flightProvider.id,
+          category: err.category,
+          reason: err.message,
+          retryable: err.retryable,
+          nextEligibleAt: err.nextEligibleAt,
+        });
+        warnings.push(providerFailureWarning(err, "pencarian tiket"));
+        if (isProviderCapacityError(err.category)) {
+          break;
+        }
+        continue;
+      }
       allCandidates.push(...discovery.candidates);
+    }
+    if (flightProvider.mode !== "MOCK" && input.departureEnd !== input.departureStart) {
+      warnings.push(
+        "Harga live hanya dicek untuk tanggal berangkat pertama. Pakai kalender untuk membandingkan tanggal lain.",
+      );
     }
     allCandidates.sort((a, b) => a.indicativeTotalMinor - b.indicativeTotalMinor);
     // With a paid-per-call real provider, verify only the top few candidates;
@@ -298,7 +328,12 @@ export class SearchService {
       .sort((a, b) => compareCompletePlans(toRankablePlan(a), toRankablePlan(b)));
     const partialPlans = usable
       .filter((p) => p.priceCompleteness !== "COMPLETE")
-      .sort((a, b) => partialAvailableTotal(a) - partialAvailableTotal(b));
+      .sort((a, b) => {
+        // Plans with a price for every part come first, then by total.
+        const fa = hasAllParts(a) ? 0 : 1;
+        const fb = hasAllParts(b) ? 0 : 1;
+        return fa !== fb ? fa - fb : partialAvailableTotal(a) - partialAvailableTotal(b);
+      });
 
     const results = completePlans.slice(0, this.config.maxTripPlansReturned).map((p) => toPlanSummary(p, input));
     const partialResults = partialPlans.slice(0, this.config.maxTripPlansReturned).map((p) => toPlanSummary(p, input));
@@ -385,17 +420,22 @@ export class SearchService {
         warnings.add(w);
       }
       const best = resp.results[0];
+      const provisional = resp.partialResults
+        .filter((p) => p.provisionalTotalIdrMinor != null)
+        .sort((a, b) => (a.provisionalTotalIdrMinor as number) - (b.provisionalTotalIdrMinor as number))[0];
       days.push({
         departureDate,
         hasComplete: resp.results.length > 0,
         countComplete: resp.results.length,
         cheapestTotalIdrMinor: best?.tripTotalIdrMinor ?? null,
         perPersonEquivalentIdrMinor: best?.perPersonEquivalentIdrMinor ?? null,
-        planId: best?.id ?? null,
-        pattern: best?.pattern ?? null,
-        firstCity: best?.firstCity ?? null,
-        stops: best?.flight.stops ?? null,
-        durationMinutes: best?.flight.durationMinutes ?? null,
+        cheapestProvisionalIdrMinor: provisional?.provisionalTotalIdrMinor ?? null,
+        pricesCheckedAt: (best ?? provisional)?.pricesCheckedAt ?? null,
+        planId: best?.id ?? provisional?.id ?? null,
+        pattern: (best ?? provisional)?.pattern ?? null,
+        firstCity: (best ?? provisional)?.firstCity ?? null,
+        stops: (best ?? provisional)?.flight.stops ?? null,
+        durationMinutes: (best ?? provisional)?.flight.durationMinutes ?? null,
       });
     }
 
@@ -411,7 +451,7 @@ export class SearchService {
       : null;
 
     const response: CalendarResponse = {
-      requestId: randomUUID(),
+      requestId: crypto.randomUUID(),
       observedAt,
       scanWindow: {
         start,
@@ -448,6 +488,11 @@ export class SearchService {
       freeCancellationOnly: input.freeCancellationOnly,
       currency: "IDR",
     });
+  }
+
+  /** True when the active flight source is a paid live provider. */
+  isLiveSource(): boolean {
+    return activeFlightProvider(this.registry).mode !== "MOCK";
   }
 
   async providerHealth(): Promise<ProviderHealthSnapshot[]> {
@@ -493,6 +538,9 @@ export class SearchService {
     const key = canonicalHotelSearchKey(searchInput);
     try {
       const result = await hotelProvider.search(searchInput);
+      for (const note of result.notes ?? []) {
+        if (!warnings.includes(note)) warnings.push(note);
+      }
       const observations: HotelObservation[] = [];
       for (const obs of result.observations.slice(0, this.config.maxHotelResultsPerCity)) {
         const parsed = hotelObservationSchema.safeParse(obs);
@@ -570,6 +618,7 @@ export class SearchService {
       maxStops: params.maxStops,
       maxLayoverMinutes: params.maxLayoverMinutes,
       maxTripDurationMinutes: params.maxTripDurationMinutes,
+      stayNights: params.tripNights,
       now,
     });
     const sorted = [...discovery.candidates].sort((a, b) => a.indicativeTotalMinor - b.indicativeTotalMinor);
@@ -799,6 +848,14 @@ function clampScanDays(raw: unknown, max: number): number {
     return Math.min(value, max);
   }
   return max;
+}
+
+function hasAllParts(plan: TripPlan): boolean {
+  return (
+    plan.flightPartyTotalIdrMinor != null &&
+    plan.makkahStayTotalIdrMinor != null &&
+    plan.madinahStayTotalIdrMinor != null
+  );
 }
 
 function partialAvailableTotal(plan: TripPlan): number {

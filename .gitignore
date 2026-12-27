@@ -34,3 +34,4 @@ snap/
 .idea/
 .vscode/
 dist-pages/
+dist-worker/

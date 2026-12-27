@@ -147,6 +147,11 @@ export interface FlightCandidate {
   expiresAt: string;
   verificationStatus: "INDICATIVE";
   canonicalKey: string;
+  /** Provider-specific identity of the exact outbound flight (flight numbers
+   * and departure time), so verification re-prices the same flight. */
+  providerRef?: string;
+  /** Arrival date in Saudi Arabia when the provider already told us. */
+  arrivalSaudiDate?: string;
 }
 
 export interface FlightObservation {
@@ -208,7 +213,8 @@ export interface HotelProperty {
 }
 
 export interface HotelCancellation {
-  freeCancellation: boolean;
+  /** null = the source did not say; never shown as non-refundable. */
+  freeCancellation: boolean | null;
   deadlineLocalDate: string | null;
   description: string;
 }
@@ -328,7 +334,9 @@ export interface HotelSummary {
   boardType: string;
   straightLineDistanceKm: number;
   distanceSemantic: "STRAIGHT_LINE";
-  freeCancellation: boolean;
+  freeCancellation: boolean | null;
+  cancellationText: string;
+  priceIncludesTaxes: boolean;
   cancellationDeadline: string | null;
   dueNowAmountMinor: number | null;
   dueAtPropertyAmountMinor: number | null;
@@ -342,6 +350,14 @@ export interface TripPlanSummary {
   id: string;
   tripTotalIdrMinor: number | null;
   perPersonEquivalentIdrMinor: number | null;
+  /** Sum of all three parts when every part has a price but at least one is
+   * not yet a complete total (for example hotel taxes not stated). Never used
+   * for ranking complete totals; always shown with priceNotes. */
+  provisionalTotalIdrMinor: number | null;
+  /** Plain-language reasons why the total is not complete. */
+  priceNotes: string[];
+  /** Oldest time any part of this price was fetched from the source. */
+  pricesCheckedAt: string;
   subtotals: { flight: number | null; makkah: number | null; madinah: number | null };
   priceCompleteness: PriceCompleteness;
   tripPlanStatus: TripPlanStatus;
@@ -430,6 +446,11 @@ export interface CalendarDaySummary {
   countComplete: number;
   cheapestTotalIdrMinor: number | null;
   perPersonEquivalentIdrMinor: number | null;
+  /** Cheapest sum when every part has a price but the total is not complete
+   * (for example hotel taxes not stated). Shown as "sementara". */
+  cheapestProvisionalIdrMinor: number | null;
+  /** Oldest price time behind the day's number. */
+  pricesCheckedAt: string | null;
   planId: string | null;
   pattern: ItineraryPattern | null;
   firstCity: City | null;
@@ -467,6 +488,9 @@ export interface FlightWatchlistParams {
   maxStops?: number;
   maxLayoverMinutes?: number;
   maxTripDurationMinutes?: number;
+  /** Nights between arrival and the return flight (Makkah + Madinah). Needed
+   * by live sources to search the right return date. */
+  tripNights?: number;
 }
 
 /** HOTEL watchlist params (07_ALERTS_AND_SCHEDULER.md section 2). */

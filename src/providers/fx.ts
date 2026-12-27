@@ -1,7 +1,7 @@
 // Deterministic mock FX table. Real adapters supply their own FX snapshots
 // with source, rate, and timestamp; these values are clearly synthetic.
 import type { CurrencyCode, FxSnapshot } from "../domain/types.js";
-import { liveFxSnapshot } from "./fxLive.js";
+import { KEYLESS_FX_URL, liveFxSnapshot } from "./fxLive.js";
 import { ProviderError } from "./types.js";
 
 export const MOCK_FX_RATES: Record<CurrencyCode, number> = {
@@ -64,4 +64,45 @@ export async function getFxSnapshot(
     }
     return mockFxSnapshot(currency, now.toISOString());
   }
+}
+
+/**
+ * Rate for LIVE prices: the configured FX API, otherwise the keyless daily
+ * source. Returns null when no real rate can be fetched; callers then leave
+ * the IDR amount empty (PARTIAL_FX_MISSING) instead of using the mock table.
+ * Quota and rate-limit errors still surface.
+ */
+export async function getLiveFxSnapshot(
+  currency: CurrencyCode,
+  now: Date,
+  config: FxConfig,
+): Promise<FxSnapshot | null> {
+  if (currency === "IDR") {
+    return { rateIdrPerMajor: 1, base: "IDR", quote: "IDR", observedAt: now.toISOString() };
+  }
+  const cacheKey = `live:${currency}`;
+  const cached = fxCache.get(cacheKey);
+  if (cached && cached.expiresAt > now.getTime()) {
+    return cached.snapshot;
+  }
+  try {
+    const snapshot = config.fxApiKey
+      ? await liveFxSnapshot(currency, config.fxApiKey, config.fxApiUrl, now)
+      : await liveFxSnapshot(currency, null, KEYLESS_FX_URL, now);
+    fxCache.set(cacheKey, { snapshot, expiresAt: now.getTime() + config.fxCacheTtlMs });
+    return snapshot;
+  } catch (error) {
+    if (
+      error instanceof ProviderError &&
+      (error.category === "QUOTA_EXCEEDED" || error.category === "RATE_LIMITED")
+    ) {
+      throw error;
+    }
+    return null;
+  }
+}
+
+/** Test hook. */
+export function resetFxCache(): void {
+  fxCache.clear();
 }

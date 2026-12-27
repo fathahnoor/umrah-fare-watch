@@ -1,0 +1,25 @@
+# Cloudflare Worker for the Umrah Fare Watch search API (free plan).
+# Only for owners who prefer the command line; the dashboard route in
+# PANDUAN.md needs no tools. Run from the repository root:
+#   npx wrangler deploy --config deploy/cloudflare/wrangler.toml
+#   npx wrangler secret put SERPAPI_API_KEY --config deploy/cloudflare/wrangler.toml
+# The key is a secret of the service, never a [vars] entry or a file.
+name = "umrah-fare-watch-api"
+main = "../../src/worker/index.ts"
+compatibility_date = "2026-12-01"
+
+# Create the namespace first (npx wrangler kv namespace create UFW_CACHE)
+# and paste the id it prints here.
+[[kv_namespaces]]
+binding = "UFW_CACHE"
+id = "ISI_DENGAN_ID_NAMESPACE_KV"
+
+[vars]
+CORS_ALLOWED_ORIGINS = "https://fathahnoor.github.io"
+# Free SerpAPI account: 250 searches/month, about 3 to 4 per package search.
+SERPAPI_DAILY_LIMIT = "20"
+SERPAPI_MONTHLY_LIMIT = "190"
+SERPAPI_CACHE_TTL_MS = "21600000"
+VISITOR_DAILY_SEARCH_LIMIT = "10"
+REAL_PROVIDER_VERIFY_CAP = "2"
+REAL_PROVIDER_CALENDAR_DAYS_CAP = "5"

@@ -1,0 +1,282 @@
+{
+ "_catatan": "Respons nyata SerpAPI diringkas, diambil 27 Des 2026 WIB",
+ "search_parameters": {
+  "engine": "google_flights",
+  "hl": "en",
+  "gl": "ID",
+  "type": "1",
+  "departure_id": "CGK",
+  "arrival_id": "JED",
+  "outbound_date": "2027-02-15",
+  "return_date": "2027-02-25",
+  "adults": 2,
+  "children": 1,
+  "currency": "USD"
+ },
+ "best_flights": [
+  {
+   "price": 2273,
+   "type": "Round trip",
+   "total_duration": 875,
+   "layovers": [
+    {
+     "duration": 200,
+     "name": "Zayed International Airport",
+     "id": "AUH"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 18:00"
+     },
+     "arrival_airport": {
+      "name": "Zayed International Airport",
+      "id": "AUH",
+      "time": "2027-02-15 23:10"
+     },
+     "duration": 490,
+     "airline": "Etihad",
+     "flight_number": "EY 475",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Zayed International Airport",
+      "id": "AUH",
+      "time": "2027-02-16 02:30"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 04:35"
+     },
+     "duration": 185,
+     "airline": "Etihad",
+     "flight_number": "EY 603",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2630,
+   "type": "Round trip",
+   "total_duration": 795,
+   "layovers": [
+    {
+     "duration": 115,
+     "name": "Hamad International Airport",
+     "id": "DOH"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 08:45"
+     },
+     "arrival_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 13:25"
+     },
+     "duration": 520,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 959",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Hamad International Airport",
+      "id": "DOH",
+      "time": "2027-02-15 15:20"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-15 18:00"
+     },
+     "duration": 160,
+     "airline": "Qatar Airways",
+     "flight_number": "QR 1186",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 3150,
+   "type": "Round trip",
+   "total_duration": 610,
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 08:35"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-15 14:45"
+     },
+     "duration": 610,
+     "airline": "Garuda Indonesia",
+     "flight_number": "GA 990",
+     "travel_class": "Economy"
+    }
+   ]
+  }
+ ],
+ "other_flights": [
+  {
+   "price": 2383,
+   "type": "Round trip",
+   "total_duration": 1640,
+   "layovers": [
+    {
+     "duration": 970,
+     "name": "Muscat International Airport",
+     "id": "MCT"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 13:55"
+     },
+     "arrival_airport": {
+      "name": "Muscat International Airport",
+      "id": "MCT",
+      "time": "2027-02-15 18:30"
+     },
+     "duration": 455,
+     "airline": "Oman Air",
+     "flight_number": "WY 850",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Muscat International Airport",
+      "id": "MCT",
+      "time": "2027-02-16 10:40"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 13:15"
+     },
+     "duration": 215,
+     "airline": "Oman Air",
+     "flight_number": "WY 689",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2526,
+   "type": "Round trip",
+   "total_duration": 925,
+   "layovers": [
+    {
+     "duration": 195,
+     "name": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
+     "id": "BOM"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 15:45"
+     },
+     "arrival_airport": {
+      "name": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
+      "id": "BOM",
+      "time": "2027-02-15 20:40"
+     },
+     "duration": 385,
+     "airline": "IndiGo",
+     "flight_number": "6E 1602",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
+      "id": "BOM",
+      "time": "2027-02-15 23:55"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 03:10"
+     },
+     "duration": 345,
+     "airline": "IndiGo",
+     "flight_number": "6E 91",
+     "travel_class": "Economy"
+    }
+   ]
+  },
+  {
+   "price": 2532,
+   "type": "Round trip",
+   "total_duration": 850,
+   "layovers": [
+    {
+     "duration": 180,
+     "name": "Muscat International Airport",
+     "id": "MCT"
+    }
+   ],
+   "departure_token": "<ada>",
+   "flights": [
+    {
+     "departure_airport": {
+      "name": "Soekarno\u2013Hatta International Airport",
+      "id": "CGK",
+      "time": "2027-02-15 13:55"
+     },
+     "arrival_airport": {
+      "name": "Muscat International Airport",
+      "id": "MCT",
+      "time": "2027-02-15 18:30"
+     },
+     "duration": 455,
+     "airline": "Oman Air",
+     "flight_number": "WY 850",
+     "travel_class": "Economy"
+    },
+    {
+     "departure_airport": {
+      "name": "Muscat International Airport",
+      "id": "MCT",
+      "time": "2027-02-15 21:30"
+     },
+     "arrival_airport": {
+      "name": "King Abdulaziz International Airport",
+      "id": "JED",
+      "time": "2027-02-16 00:05"
+     },
+     "duration": 215,
+     "airline": "Oman Air",
+     "flight_number": "WY 673",
+     "travel_class": "Economy"
+    }
+   ]
+  }
+ ],
+ "price_insights": {
+  "lowest_price": 2273
+ }
+}

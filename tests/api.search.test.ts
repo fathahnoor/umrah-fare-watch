@@ -160,7 +160,8 @@ describe("API integration (mock mode, BUILD-03)", () => {
       expect(script.status).toBe(200);
       const javascript = await script.text();
       expect(javascript).toContain("QUOTA_EXCEEDED");
-      expect(javascript).toContain("Data demo tidak ditampilkan sebagai pengganti data live");
+      // Stage 2 plain-language wording, same promise: no demo data replaces live prices.
+      expect(javascript).toContain("Data contoh tidak dipakai sebagai pengganti harga nyata");
     });
   });
 });

@@ -5,7 +5,7 @@ import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { loadConfig, type AppConfig } from "../config.js";
 import { loadDotEnv } from "../env.js";
-import { createRegistry, type ProviderRegistry } from "../providers/registry.js";
+import { activeFlightProvider, createRegistry, type ProviderRegistry } from "../providers/registry.js";
 import { ProviderError } from "../providers/types.js";
 import { AuthService } from "../services/authService.js";
 import { CoverageService } from "../services/coverageService.js";
@@ -17,6 +17,8 @@ import { SqliteCoverageRepo, type CoverageRepo } from "../store/coverage.js";
 import { openDb } from "../store/db.js";
 import { SqliteStore, type ObservationStore } from "../store/repositories.js";
 import { SqliteWatchlistRepo, type WatchlistRepo } from "../store/watchlist.js";
+import { SqliteCounterStore, SqliteSerpapiCache } from "../store/serpapiStore.js";
+import { MemoryCounterStore, type SerpapiCounterStore } from "../providers/serpapi/serpapiClient.js";
 import { createRoutes } from "./routes.js";
 
 export interface AppDeps {
@@ -30,6 +32,8 @@ export interface AppDeps {
   searchService?: SearchService;
   watchlistService?: WatchlistService;
   handoffService?: HandoffService;
+  /** Counter store for the per-visitor live search allowance. */
+  visitorCounters?: SerpapiCounterStore;
 }
 
 /** Security headers for every response. CSP keeps scripts same-origin only;
@@ -152,6 +156,9 @@ export function createApp(deps: AppDeps): express.Express {
       handoffService,
       config: deps.config,
       now: deps.now,
+      visitorCounters: deps.visitorCounters ?? new MemoryCounterStore(),
+      quotaUsage: async () => (deps.registry.serpapi ? deps.registry.serpapi.usage() : null),
+      isLive: () => activeFlightProvider(deps.registry).mode !== "MOCK",
     }),
   );
 
@@ -218,7 +225,8 @@ function main(): void {
   const authRepo = new SqliteAuthRepo(db);
   // Upgrades to real adapters automatically once tokens + REAL_PROVIDERS_ENABLED
   // are set; with no tokens this is exactly the mock registry.
-  const registry = createRegistry(config);
+  const counters = new SqliteCounterStore(db);
+  const registry = createRegistry(config, { serpapiCache: new SqliteSerpapiCache(db), serpapiCounters: counters });
   const searchService = new SearchService(registry, store, config, coverageRepo);
   const watchlistService = new WatchlistService(searchService, watchlistRepo, config);
   const coverageService = new CoverageService(registry, coverageRepo, config);
@@ -232,6 +240,7 @@ function main(): void {
     now: () => new Date(),
     searchService,
     watchlistService,
+    visitorCounters: counters,
   });
 
   const server = app.listen(config.port, () => {

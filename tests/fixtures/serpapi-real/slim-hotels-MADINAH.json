@@ -1,0 +1,474 @@
+{
+ "_catatan": "Respons nyata SerpAPI diringkas, diambil 27 Des 2026 WIB",
+ "search_parameters": {
+  "engine": "google_hotels",
+  "q": "Hotels in Madinah",
+  "gl": "id",
+  "hl": "en",
+  "currency": "USD",
+  "check_in_date": "2027-02-21",
+  "check_out_date": "2027-02-25",
+  "adults": 2,
+  "children": 0
+ },
+ "properties": [
+  {
+   "type": "hotel",
+   "name": "Pullman Zamzam Madinah",
+   "gps_coordinates": {
+    "latitude": 24.464482999999998,
+    "longitude": 39.611374999999995
+   },
+   "rate_per_night": {
+    "display_price": "US$173",
+    "extracted_display_price": 173,
+    "lowest": "US$173",
+    "extracted_lowest": 173
+   },
+   "total_rate": {
+    "display_price": "US$693",
+    "extracted_display_price": 693,
+    "lowest": "US$693",
+    "extracted_lowest": 693
+   },
+   "overall_rating": 4.6,
+   "reviews": 40664
+  },
+  {
+   "type": "vacation rental",
+   "name": "Yaqoot Al Madina Suites - Executive Suite",
+   "gps_coordinates": {
+    "latitude": 24.464860916137695,
+    "longitude": 39.64215087890625
+   },
+   "rate_per_night": {
+    "display_price": "US$79",
+    "extracted_display_price": 79,
+    "lowest": "US$79",
+    "extracted_lowest": 79
+   },
+   "total_rate": {
+    "display_price": "US$317",
+    "extracted_display_price": 317,
+    "lowest": "US$317",
+    "extracted_lowest": 317
+   },
+   "prices": [
+    {
+     "source": "Bluepillow.mx",
+     "num_guests": 2,
+     "rate_per_night": {
+      "display_price": "US$79",
+      "extracted_display_price": 79,
+      "lowest": "US$79",
+      "extracted_lowest": 79
+     }
+    }
+   ]
+  },
+  {
+   "type": "hotel",
+   "name": "فندق وفود ( فرع المدينة المنورة )",
+   "gps_coordinates": {
+    "latitude": 24.4912469,
+    "longitude": 39.5043248
+   },
+   "rate_per_night": {
+    "display_price": "US$74",
+    "extracted_display_price": 74,
+    "lowest": "US$74",
+    "extracted_lowest": 74
+   },
+   "total_rate": {
+    "display_price": "US$296",
+    "extracted_display_price": 296,
+    "lowest": "US$296",
+    "extracted_lowest": 296
+   },
+   "overall_rating": 4.5,
+   "reviews": 173
+  },
+  {
+   "type": "hotel",
+   "name": "New Madinah Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4640654,
+    "longitude": 39.611703299999995
+   },
+   "rate_per_night": {
+    "display_price": "US$181",
+    "extracted_display_price": 181,
+    "lowest": "US$181",
+    "extracted_lowest": 181
+   },
+   "total_rate": {
+    "display_price": "US$722",
+    "extracted_display_price": 722,
+    "lowest": "US$722",
+    "extracted_lowest": 722
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 4.4,
+   "reviews": 2727
+  },
+  {
+   "type": "hotel",
+   "name": "Ajyal Al-Madinah Hotel 3",
+   "gps_coordinates": {
+    "latitude": 24.4922276,
+    "longitude": 39.610862399999995
+   },
+   "rate_per_night": {
+    "display_price": "US$50",
+    "extracted_display_price": 50,
+    "lowest": "US$50",
+    "extracted_lowest": 50
+   },
+   "total_rate": {
+    "display_price": "US$200",
+    "extracted_display_price": 200,
+    "lowest": "US$200",
+    "extracted_lowest": 200
+   },
+   "overall_rating": 3.5,
+   "reviews": 227
+  },
+  {
+   "type": "hotel",
+   "name": "View Al Madina Hotel",
+   "gps_coordinates": {
+    "latitude": 24.464389399999998,
+    "longitude": 39.6129556
+   },
+   "rate_per_night": {
+    "display_price": "US$213",
+    "extracted_display_price": 213,
+    "lowest": "US$213",
+    "extracted_lowest": 213
+   },
+   "total_rate": {
+    "display_price": "US$852",
+    "extracted_display_price": 852,
+    "lowest": "US$852",
+    "extracted_lowest": 852
+   },
+   "overall_rating": 4.8,
+   "reviews": 2582
+  },
+  {
+   "type": "hotel",
+   "name": "WafiaHotel|فندق وافية المدينة",
+   "gps_coordinates": {
+    "latitude": 24.501403,
+    "longitude": 39.7228705
+   },
+   "rate_per_night": {
+    "display_price": "US$59",
+    "extracted_display_price": 59,
+    "lowest": "US$59",
+    "extracted_lowest": 59
+   },
+   "total_rate": {
+    "display_price": "US$237",
+    "extracted_display_price": 237,
+    "lowest": "US$237",
+    "extracted_lowest": 237
+   },
+   "overall_rating": 4.7,
+   "reviews": 32
+  },
+  {
+   "type": "hotel",
+   "name": "Taiba Front Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4713159,
+    "longitude": 39.60946
+   },
+   "rate_per_night": {
+    "display_price": "US$232",
+    "extracted_display_price": 232,
+    "lowest": "US$232",
+    "extracted_lowest": 232
+   },
+   "total_rate": {
+    "display_price": "US$930",
+    "extracted_display_price": 930,
+    "lowest": "US$930",
+    "extracted_lowest": 930
+   },
+   "overall_rating": 4.5,
+   "reviews": 17926
+  },
+  {
+   "type": "vacation rental",
+   "name": "Hotel 360",
+   "gps_coordinates": {
+    "latitude": 24.468957901000977,
+    "longitude": 39.629783630371094
+   },
+   "rate_per_night": {
+    "display_price": "US$51",
+    "extracted_display_price": 51,
+    "lowest": "US$51",
+    "extracted_lowest": 51
+   },
+   "total_rate": {
+    "display_price": "US$204",
+    "extracted_display_price": 204,
+    "lowest": "US$204",
+    "extracted_lowest": 204
+   },
+   "prices": [
+    {
+     "source": "Booking.com",
+     "num_guests": 3,
+     "rate_per_night": {
+      "display_price": "US$51",
+      "extracted_display_price": 51,
+      "lowest": "US$51",
+      "extracted_lowest": 51
+     }
+    }
+   ],
+   "overall_rating": 4.05,
+   "reviews": 183
+  },
+  {
+   "type": "hotel",
+   "name": "Al Marzam Towers Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4859738,
+    "longitude": 39.6334588
+   },
+   "rate_per_night": {
+    "display_price": "US$81",
+    "extracted_display_price": 81,
+    "lowest": "US$81",
+    "extracted_lowest": 81
+   },
+   "total_rate": {
+    "display_price": "US$322",
+    "extracted_display_price": 322,
+    "lowest": "US$322",
+    "extracted_lowest": 322
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 3.8,
+   "reviews": 516
+  },
+  {
+   "type": "hotel",
+   "name": "Grand Millenium Al Haram Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4721169,
+    "longitude": 39.613273
+   },
+   "rate_per_night": {
+    "display_price": "US$321",
+    "extracted_display_price": 321,
+    "lowest": "US$321",
+    "extracted_lowest": 321
+   },
+   "total_rate": {
+    "display_price": "US$1.285",
+    "extracted_display_price": 1285,
+    "lowest": "US$1.285",
+    "extracted_lowest": 1285
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.3,
+   "reviews": 8001
+  },
+  {
+   "type": "hotel",
+   "name": "Dyafat Al Mokhtara Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4646875,
+    "longitude": 39.603562499999995
+   },
+   "rate_per_night": {
+    "display_price": "US$124",
+    "extracted_display_price": 124,
+    "lowest": "US$124",
+    "extracted_lowest": 124
+   },
+   "total_rate": {
+    "display_price": "US$494",
+    "extracted_display_price": 494,
+    "lowest": "US$494",
+    "extracted_lowest": 494
+   },
+   "extracted_hotel_class": 1,
+   "overall_rating": 3.6,
+   "reviews": 1087
+  },
+  {
+   "type": "hotel",
+   "name": "Ajyal Al-Madinah Hotel",
+   "gps_coordinates": {
+    "latitude": 24.493052,
+    "longitude": 39.6116686
+   },
+   "rate_per_night": {
+    "display_price": "US$63",
+    "extracted_display_price": 63,
+    "lowest": "US$63",
+    "extracted_lowest": 63
+   },
+   "total_rate": {
+    "display_price": "US$252",
+    "extracted_display_price": 252,
+    "lowest": "US$252",
+    "extracted_lowest": 252
+   },
+   "overall_rating": 3.6,
+   "reviews": 283
+  },
+  {
+   "type": "hotel",
+   "name": "فندق تربل ثري Triple Three Hotel",
+   "gps_coordinates": {
+    "latitude": 24.514798199999998,
+    "longitude": 39.7136168
+   },
+   "rate_per_night": {
+    "display_price": "US$75",
+    "extracted_display_price": 75,
+    "lowest": "US$75",
+    "extracted_lowest": 75
+   },
+   "total_rate": {
+    "display_price": "US$298",
+    "extracted_display_price": 298,
+    "lowest": "US$298",
+    "extracted_lowest": 298
+   },
+   "overall_rating": 4.8,
+   "reviews": 204
+  },
+  {
+   "type": "hotel",
+   "name": "Al Saha Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4725304,
+    "longitude": 39.612548499999995
+   },
+   "rate_per_night": {
+    "display_price": "US$2.198",
+    "extracted_display_price": 2198,
+    "lowest": "US$2.198",
+    "extracted_lowest": 2198
+   },
+   "total_rate": {
+    "display_price": "US$8.792",
+    "extracted_display_price": 8792,
+    "lowest": "US$8.792",
+    "extracted_lowest": 8792
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 3.2,
+   "reviews": 602
+  },
+  {
+   "type": "hotel",
+   "name": "Hotel Elite Haven",
+   "gps_coordinates": {
+    "latitude": 24.4864699,
+    "longitude": 39.6465919
+   },
+   "rate_per_night": {
+    "display_price": "US$64",
+    "extracted_display_price": 64,
+    "lowest": "US$64",
+    "extracted_lowest": 64
+   },
+   "total_rate": {
+    "display_price": "US$254",
+    "extracted_display_price": 254,
+    "lowest": "US$254",
+    "extracted_lowest": 254
+   },
+   "overall_rating": 4.4,
+   "reviews": 158
+  },
+  {
+   "type": "hotel",
+   "name": "Anwar Al Madinah Mövenpick",
+   "gps_coordinates": {
+    "latitude": 24.4712972,
+    "longitude": 39.6077118
+   },
+   "extracted_hotel_class": 5,
+   "overall_rating": 4.5,
+   "reviews": 51342
+  },
+  {
+   "type": "hotel",
+   "name": "فندق النقاط الثمانية السلام 2 ( الجماوات)",
+   "gps_coordinates": {
+    "latitude": 24.466558,
+    "longitude": 39.561507
+   },
+   "rate_per_night": {
+    "display_price": "US$85",
+    "extracted_display_price": 85,
+    "lowest": "US$85",
+    "extracted_lowest": 85
+   },
+   "total_rate": {
+    "display_price": "US$340",
+    "extracted_display_price": 340,
+    "lowest": "US$340",
+    "extracted_lowest": 340
+   },
+   "overall_rating": 4.5,
+   "reviews": 74
+  },
+  {
+   "type": "hotel",
+   "name": "Millennium Taiba Hotel",
+   "gps_coordinates": {
+    "latitude": 24.4653268,
+    "longitude": 39.6067256
+   },
+   "rate_per_night": {
+    "display_price": "US$241",
+    "extracted_display_price": 241,
+    "lowest": "US$241",
+    "extracted_lowest": 241
+   },
+   "total_rate": {
+    "display_price": "US$962",
+    "extracted_display_price": 962,
+    "lowest": "US$962",
+    "extracted_lowest": 962
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.6,
+   "reviews": 6486
+  },
+  {
+   "type": "hotel",
+   "name": "Mysk Al Balad Hotel Madinah",
+   "gps_coordinates": {
+    "latitude": 24.4652654,
+    "longitude": 39.60975
+   },
+   "rate_per_night": {
+    "display_price": "US$258",
+    "extracted_display_price": 258,
+    "lowest": "US$258",
+    "extracted_lowest": 258
+   },
+   "total_rate": {
+    "display_price": "US$1.033",
+    "extracted_display_price": 1033,
+    "lowest": "US$1.033",
+    "extracted_lowest": 1033
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 4.6,
+   "reviews": 1505
+  }
+ ]
+}

@@ -15,8 +15,8 @@ export const DUFFEL_STAYS_ADAPTER_VERSION = "duffel-stays-v1-disabled";
 export const DUFFEL_STAYS_PROVIDER_ID = "duffel-stays";
 
 const CITY_CENTERS: Record<"MAKKAH" | "MADINAH", { latitude: number; longitude: number }> = {
-  MAKKAH: { latitude: 21.3891, longitude: 39.8579 },
-  MADINAH: { latitude: 24.5247, longitude: 39.5692 },
+  MAKKAH: { latitude: 21.4225, longitude: 39.8262 },
+  MADINAH: { latitude: 24.4672, longitude: 39.6111 },
 };
 
 interface DuffelStaysSearchResponse {

@@ -20,6 +20,10 @@ export interface FlightDiscoveryInput {
   maxStops?: number;
   maxLayoverMinutes?: number;
   maxTripDurationMinutes?: number;
+  /** Nights on the ground (Makkah + Madinah). The return date is derived from
+   * the real arrival date plus these nights, never from the search range.
+   * Live adapters refuse a discovery without it. */
+  stayNights?: number;
   now: Date;
 }
 
@@ -34,6 +38,8 @@ export interface FlightVerificationInput {
   childrenAges: number[];
   cabin: string;
   now: Date;
+  /** Refuse cached prices older than this (booking handoff re-check). */
+  maxPriceAgeMs?: number;
 }
 
 export interface FlightVerificationResult {
@@ -58,6 +64,8 @@ export interface HotelSearchInput {
   freeCancellationOnly: boolean;
   currency: "IDR";
   now: Date;
+  /** Refuse cached prices older than this (booking handoff re-check). */
+  maxPriceAgeMs?: number;
 }
 
 export type HotelSearchState = "HAS_RESULT" | "NO_RESULT" | "NOT_YET_SEARCHABLE";
@@ -67,6 +75,8 @@ export interface HotelSearchResult {
   observations: HotelObservation[];
   frontierDate: string;
   observedAt: string;
+  /** Plain-language notes on results left out, shown as warnings. */
+  notes?: string[];
 }
 
 export interface ProviderHealthSnapshot {
@@ -103,8 +113,12 @@ export interface HotelProvider {
   health(): Promise<ProviderHealthSnapshot>;
 }
 
+export type QuotaScope = "PROVIDER" | "APP_DAILY" | "APP_MONTHLY" | "VISITOR";
+
 export interface ProviderErrorOptions {
   retryable?: boolean;
+  /** Who ran out: the provider account, this app's own budget, or a visitor. */
+  quotaScope?: QuotaScope;
   nextEligibleAt?: string | null;
   availabilityState?: AvailabilityState;
 }
@@ -114,6 +128,7 @@ export class ProviderError extends Error {
   readonly retryable: boolean;
   readonly nextEligibleAt: string | null;
   readonly availabilityState: AvailabilityState;
+  readonly quotaScope: QuotaScope | null;
 
   constructor(category: ErrorCategory, message: string, options: ProviderErrorOptions = {}) {
     super(message);
@@ -122,5 +137,6 @@ export class ProviderError extends Error {
     this.retryable = options.retryable ?? false;
     this.nextEligibleAt = options.nextEligibleAt ?? null;
     this.availabilityState = options.availabilityState ?? "PROVIDER_UNAVAILABLE";
+    this.quotaScope = options.quotaScope ?? null;
   }
 }

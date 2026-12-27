@@ -1,0 +1,491 @@
+{
+ "_catatan": "Respons nyata SerpAPI diringkas, diambil 27 Des 2026 WIB",
+ "search_parameters": {
+  "engine": "google_hotels",
+  "q": "Hotels in Makkah",
+  "gl": "id",
+  "hl": "en",
+  "currency": "USD",
+  "check_in_date": "2027-02-16",
+  "check_out_date": "2027-02-21",
+  "adults": 2,
+  "children": 0
+ },
+ "properties": [
+  {
+   "type": "hotel",
+   "name": "Four Points by Sheraton",
+   "gps_coordinates": {
+    "latitude": 21.3803482,
+    "longitude": 39.874021299999995
+   },
+   "rate_per_night": {
+    "display_price": "US$83",
+    "extracted_display_price": 83,
+    "lowest": "US$83",
+    "extracted_lowest": 83
+   },
+   "total_rate": {
+    "display_price": "US$417",
+    "extracted_display_price": 417,
+    "lowest": "US$417",
+    "extracted_lowest": 417
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.2,
+   "reviews": 14834
+  },
+  {
+   "type": "hotel",
+   "name": "Snood Al-Marwa Hotel",
+   "gps_coordinates": {
+    "latitude": 21.421134199999997,
+    "longitude": 39.8586552
+   },
+   "rate_per_night": {
+    "display_price": "US$52",
+    "extracted_display_price": 52,
+    "lowest": "US$52",
+    "extracted_lowest": 52
+   },
+   "total_rate": {
+    "display_price": "US$261",
+    "extracted_display_price": 261,
+    "lowest": "US$261",
+    "extracted_lowest": 261
+   },
+   "extracted_hotel_class": 1,
+   "overall_rating": 4.2,
+   "reviews": 435
+  },
+  {
+   "type": "hotel",
+   "name": "فندق مسار المسك | Masar Almisk Hotel",
+   "gps_coordinates": {
+    "latitude": 21.4243524,
+    "longitude": 39.813220699999995
+   },
+   "rate_per_night": {
+    "display_price": "US$99",
+    "extracted_display_price": 99,
+    "lowest": "US$99",
+    "extracted_lowest": 99
+   },
+   "total_rate": {
+    "display_price": "US$497",
+    "extracted_display_price": 497,
+    "lowest": "US$497",
+    "extracted_lowest": 497
+   },
+   "overall_rating": 4.4,
+   "reviews": 199
+  },
+  {
+   "type": "hotel",
+   "name": "Park Inn by Radisson Makkah Al Naseem",
+   "gps_coordinates": {
+    "latitude": 21.381992999999998,
+    "longitude": 39.872471
+   },
+   "rate_per_night": {
+    "display_price": "US$96",
+    "extracted_display_price": 96,
+    "lowest": "US$96",
+    "extracted_lowest": 96
+   },
+   "total_rate": {
+    "display_price": "US$482",
+    "extracted_display_price": 482,
+    "lowest": "US$482",
+    "extracted_lowest": 482
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.1,
+   "reviews": 9016
+  },
+  {
+   "type": "hotel",
+   "name": "Three pearls musalli",
+   "gps_coordinates": {
+    "latitude": 21.423771000000002,
+    "longitude": 39.809525199999996
+   },
+   "rate_per_night": {
+    "display_price": "US$114",
+    "extracted_display_price": 114,
+    "lowest": "US$114",
+    "extracted_lowest": 114
+   },
+   "total_rate": {
+    "display_price": "US$572",
+    "extracted_display_price": 572,
+    "lowest": "US$572",
+    "extracted_lowest": 572
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 4.2,
+   "reviews": 1501
+  },
+  {
+   "type": "hotel",
+   "name": "Saja by Warwick, Makkah",
+   "gps_coordinates": {
+    "latitude": 21.403581300000003,
+    "longitude": 39.8261687
+   },
+   "rate_per_night": {
+    "display_price": "US$111",
+    "extracted_display_price": 111,
+    "lowest": "US$111",
+    "extracted_lowest": 111
+   },
+   "total_rate": {
+    "display_price": "US$554",
+    "extracted_display_price": 554,
+    "lowest": "US$554",
+    "extracted_lowest": 554
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 4.5,
+   "reviews": 1592
+  },
+  {
+   "type": "hotel",
+   "name": "Le Méridien Towers Makkah",
+   "gps_coordinates": {
+    "latitude": 21.4027954,
+    "longitude": 39.826543199999996
+   },
+   "rate_per_night": {
+    "display_price": "US$145",
+    "extracted_display_price": 145,
+    "lowest": "US$145",
+    "extracted_lowest": 145
+   },
+   "total_rate": {
+    "display_price": "US$726",
+    "extracted_display_price": 726,
+    "lowest": "US$726",
+    "extracted_lowest": 726
+   },
+   "extracted_hotel_class": 3,
+   "overall_rating": 4.2,
+   "reviews": 14332
+  },
+  {
+   "type": "hotel",
+   "name": "Millennium Makkah Al Naseem Hotel",
+   "gps_coordinates": {
+    "latitude": 21.3810759,
+    "longitude": 39.8720425
+   },
+   "rate_per_night": {
+    "display_price": "US$113",
+    "extracted_display_price": 113,
+    "lowest": "US$113",
+    "extracted_lowest": 113
+   },
+   "total_rate": {
+    "display_price": "US$567",
+    "extracted_display_price": 567,
+    "lowest": "US$567",
+    "extracted_lowest": 567
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.4,
+   "reviews": 16388
+  },
+  {
+   "type": "hotel",
+   "name": "Novotel Thakher Makkah Hotel",
+   "gps_coordinates": {
+    "latitude": 21.4451432,
+    "longitude": 39.8346235
+   },
+   "rate_per_night": {
+    "display_price": "US$69",
+    "extracted_display_price": 69,
+    "lowest": "US$69",
+    "extracted_lowest": 69
+   },
+   "total_rate": {
+    "display_price": "US$344",
+    "extracted_display_price": 344,
+    "lowest": "US$344",
+    "extracted_lowest": 344
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.3,
+   "reviews": 11358
+  },
+  {
+   "type": "hotel",
+   "name": "فندق سنود المعالي | Snood Al-Maali Hotel",
+   "gps_coordinates": {
+    "latitude": 21.406486899999997,
+    "longitude": 39.861852899999995
+   },
+   "rate_per_night": {
+    "display_price": "US$54",
+    "extracted_display_price": 54,
+    "lowest": "US$54",
+    "extracted_lowest": 54
+   },
+   "total_rate": {
+    "display_price": "US$272",
+    "extracted_display_price": 272,
+    "lowest": "US$272",
+    "extracted_lowest": 272
+   },
+   "extracted_hotel_class": 1,
+   "overall_rating": 4.1,
+   "reviews": 514
+  },
+  {
+   "type": "hotel",
+   "name": "Emaar Ostura Hotel, Mecca",
+   "gps_coordinates": {
+    "latitude": 21.420945099999997,
+    "longitude": 39.8476827
+   },
+   "rate_per_night": {
+    "display_price": "US$80",
+    "extracted_display_price": 80,
+    "lowest": "US$80",
+    "extracted_lowest": 80
+   },
+   "total_rate": {
+    "display_price": "US$400",
+    "extracted_display_price": 400,
+    "lowest": "US$400",
+    "extracted_lowest": 400
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 3.3,
+   "reviews": 97
+  },
+  {
+   "type": "hotel",
+   "name": "M Hotel Makkah by Millennium",
+   "gps_coordinates": {
+    "latitude": 21.4006602,
+    "longitude": 39.8143823
+   },
+   "rate_per_night": {
+    "display_price": "US$85",
+    "extracted_display_price": 85,
+    "lowest": "US$85",
+    "extracted_lowest": 85
+   },
+   "total_rate": {
+    "display_price": "US$424",
+    "extracted_display_price": 424,
+    "lowest": "US$424",
+    "extracted_lowest": 424
+   },
+   "extracted_hotel_class": 5,
+   "overall_rating": 4.2,
+   "reviews": 16725
+  },
+  {
+   "type": "hotel",
+   "name": "Emaar Grand Hotel Mecca",
+   "gps_coordinates": {
+    "latitude": 21.4131301,
+    "longitude": 39.8219821
+   },
+   "rate_per_night": {
+    "display_price": "US$177",
+    "extracted_display_price": 177,
+    "lowest": "US$177",
+    "extracted_lowest": 177
+   },
+   "total_rate": {
+    "display_price": "US$885",
+    "extracted_display_price": 885,
+    "lowest": "US$885",
+    "extracted_lowest": 885
+   },
+   "extracted_hotel_class": 5,
+   "overall_rating": 4.2,
+   "reviews": 11549
+  },
+  {
+   "type": "hotel",
+   "name": "Maidan Al Bait (2)",
+   "gps_coordinates": {
+    "latitude": 21.4082792,
+    "longitude": 39.7962432
+   },
+   "rate_per_night": {
+    "display_price": "US$67",
+    "extracted_display_price": 67,
+    "lowest": "US$67",
+    "extracted_lowest": 67
+   },
+   "total_rate": {
+    "display_price": "US$337",
+    "extracted_display_price": 337,
+    "lowest": "US$337",
+    "extracted_lowest": 337
+   },
+   "overall_rating": 3.8,
+   "reviews": 168
+  },
+  {
+   "type": "hotel",
+   "name": "Park Inn by Radisson Makkah Aziziyah",
+   "gps_coordinates": {
+    "latitude": 21.4014338,
+    "longitude": 39.879264
+   },
+   "rate_per_night": {
+    "display_price": "US$82",
+    "extracted_display_price": 82,
+    "lowest": "US$82",
+    "extracted_lowest": 82
+   },
+   "total_rate": {
+    "display_price": "US$412",
+    "extracted_display_price": 412,
+    "lowest": "US$412",
+    "extracted_lowest": 412
+   },
+   "extracted_hotel_class": 5,
+   "overall_rating": 4.3,
+   "reviews": 7328
+  },
+  {
+   "type": "hotel",
+   "name": "Verta Hotel Maqaam",
+   "gps_coordinates": {
+    "latitude": 21.4061345,
+    "longitude": 39.8620813
+   },
+   "rate_per_night": {
+    "display_price": "US$89",
+    "extracted_display_price": 89,
+    "lowest": "US$89",
+    "extracted_lowest": 89
+   },
+   "total_rate": {
+    "display_price": "US$446",
+    "extracted_display_price": 446,
+    "lowest": "US$446",
+    "extracted_lowest": 446
+   }
+  },
+  {
+   "type": "hotel",
+   "name": "voco Makkah by IHG",
+   "gps_coordinates": {
+    "latitude": 21.4089015,
+    "longitude": 39.8172612
+   },
+   "rate_per_night": {
+    "display_price": "US$117",
+    "extracted_display_price": 117,
+    "lowest": "US$117",
+    "extracted_lowest": 117
+   },
+   "total_rate": {
+    "display_price": "US$587",
+    "extracted_display_price": 587,
+    "lowest": "US$587",
+    "extracted_lowest": 587
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.4,
+   "reviews": 25601
+  },
+  {
+   "type": "hotel",
+   "name": "Elaf Qinwan Hotel I فندق إيلاف قنوان",
+   "gps_coordinates": {
+    "latitude": 21.415976999999998,
+    "longitude": 39.8065384
+   },
+   "rate_per_night": {
+    "display_price": "US$76",
+    "extracted_display_price": 76,
+    "lowest": "US$76",
+    "extracted_lowest": 76
+   },
+   "total_rate": {
+    "display_price": "US$382",
+    "extracted_display_price": 382,
+    "lowest": "US$382",
+    "extracted_lowest": 382
+   },
+   "extracted_hotel_class": 4,
+   "overall_rating": 4.3,
+   "reviews": 1911
+  },
+  {
+   "type": "vacation rental",
+   "name": "Makkah Modern Luxurious Apartment Near Haram With Living and Full Kitchen",
+   "gps_coordinates": {
+    "latitude": 21.403657913208008,
+    "longitude": 39.76935958862305
+   },
+   "rate_per_night": {
+    "display_price": "US$194",
+    "extracted_display_price": 194,
+    "lowest": "US$194",
+    "extracted_lowest": 194
+   },
+   "total_rate": {
+    "display_price": "US$972",
+    "extracted_display_price": 972,
+    "lowest": "US$972",
+    "extracted_lowest": 972
+   },
+   "prices": [
+    {
+     "source": "Bluepillow.mx",
+     "num_guests": 2,
+     "rate_per_night": {
+      "display_price": "US$194",
+      "extracted_display_price": 194,
+      "lowest": "US$194",
+      "extracted_lowest": 194
+     }
+    }
+   ],
+   "overall_rating": 2,
+   "reviews": 4
+  },
+  {
+   "type": "vacation rental",
+   "name": "Luxury Suite - Makkah Al-Mukarramah 7 minutes from the Haram",
+   "gps_coordinates": {
+    "latitude": 21.35366439819336,
+    "longitude": 39.79320526123047
+   },
+   "rate_per_night": {
+    "display_price": "US$306",
+    "extracted_display_price": 306,
+    "lowest": "US$306",
+    "extracted_lowest": 306
+   },
+   "total_rate": {
+    "display_price": "US$1.530",
+    "extracted_display_price": 1530,
+    "lowest": "US$1.530",
+    "extracted_lowest": 1530
+   },
+   "prices": [
+    {
+     "source": "Booking.com",
+     "num_guests": 2,
+     "rate_per_night": {
+      "display_price": "US$306",
+      "extracted_display_price": 306,
+      "lowest": "US$306",
+      "extracted_lowest": 306
+     }
+    }
+   ]
+  }
+ ]
+}
